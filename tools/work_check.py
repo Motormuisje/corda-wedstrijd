@@ -13,9 +13,9 @@ makes plain. Measuring yourself, or someone who has agreed, is what it is for.
 Saved per check: the breathing measurements, the blink measurements, and the self-rating. No picture
 or video, and no raw audio, is ever saved.
 
-  work_check.py --person A              90-second check, panel on screen, asks the self-rating first
+  work_check.py --person A              90-second check, panel on screen
   work_check.py --person A --seconds 120
-  work_check.py --person A --kss 3      self-rating given on the command line
+  work_check.py --person A --ask-rating also ask how they feel (normally rated once, at the start)
   work_check.py --no-eyes               breathing only, no camera
   work_check.py --keep-volume           do not touch the speaker volume (the tone may be too weak)
   work_check.py --dry-run               no sound, no microphone, no camera: made-up signals
@@ -164,9 +164,14 @@ def main():
     parser.add_argument('--label', default='', help='What they were doing, e.g. "writing a report".')
     parser.add_argument('--seconds', type=int, default=DEFAULT_SECONDS)
     parser.add_argument('--kss', type=int, choices=range(1, 10), default=None,
-                        help='Self-rating 1 (extremely alert) to 9 (very sleepy). Asked first if not given.')
+                        help='Self-rating 1 (extremely alert) to 9 (very sleepy). Normally left out: it is '
+                             'given once, in the opening exercise.')
+    parser.add_argument('--ask-rating', action='store_true',
+                        help='Ask for the self-rating at this check too. Off by default.')
     parser.add_argument('--no-eyes', action='store_true', help='Breathing only: the camera stays off.')
     parser.add_argument('--camera', type=int, default=0)
+    parser.add_argument('--exposure', type=float, default=None,
+                        help='Fixed camera exposure, e.g. -6, when camera_check.py recommends it.')
     parser.add_argument('--volume', type=float, default=DEFAULT_VOLUME)
     parser.add_argument('--keep-volume', action='store_true',
                         help='Leave the speaker volume alone. The tone may then be too weak to measure.')
@@ -186,7 +191,9 @@ def main():
         kss = args.kss
         completed, held, started_utc = True, None, datetime.now(timezone.utc).isoformat()
     else:
-        kss = args.kss if args.kss is not None else ask_kss()      # asked before anything is measured
+        # The self-rating is given once, in the opening exercise. Asking it at every check would
+        # anchor the person on their last answer and interrupt what they are doing.
+        kss = args.kss if args.kss is not None else (ask_kss() if args.ask_rating else None)
         print(f'CHECK STARTING: {args.seconds} seconds. A panel stays in the corner; Esc stops it.', flush=True)
         if eyes_wanted:
             print('The camera is on for the check. No picture is kept.', flush=True)
@@ -207,7 +214,8 @@ def main():
                 camera = subprocess.Popen(
                     [sys.executable, str(Path(__file__).with_name('eye_minute.py')), '--child',
                      '--record-from', repr(clock0), '--seconds', str(args.seconds),
-                     '--camera', str(args.camera), '--out', eye_file],
+                     '--camera', str(args.camera), '--out', eye_file]
+                    + ([] if args.exposure is None else [f'--exposure={args.exposure:g}']),
                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                     creationflags=subprocess.CREATE_NO_WINDOW)
 
@@ -253,6 +261,8 @@ def main():
     rate = breathing['estimated_breaths_per_minute']
     report = {'utc': started_utc, 'kind': 'work_check', 'person': args.person, 'label': args.label,
               'duration_s': args.seconds, 'self_rating_kss': kss, 'speaker_volume': held,
+              # Compare checks only when these are the same: another camera shifts the blink numbers.
+              'camera': {'index': args.camera, 'exposure': args.exposure} if eyes_wanted else None,
               'audio_status_events': 0 if args.dry_run else source.status_events,
               'breathing': breathing, 'eyes': eyes or {},
               # The comparison reads this, the same shape the guided sessions save.

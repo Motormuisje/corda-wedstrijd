@@ -437,6 +437,261 @@ natural breathing often gives no reading at all.
 
 For [1], [2], [3] and [9] only the summaries were read, and for [8] only the summary page.
 
+## The app: the workflow we propose
+
+Written on 12 December 2026 from the user's sketch, then settled with them the same day. **This is a
+plan. The opening session, the tone check, the work check and the comparison exist; the timer, the
+prompts and the screen tint do not.**
+
+### Who it is for, and why both signals
+
+- **A person studying at their own desk, measuring themselves.** Decided on 12 December. Not a tool
+  for an employer to run on staff, which keeps it clear of workplace-monitoring and consent law, and
+  means the person using the app is the person being measured.
+- **That setting suits the method.** Everything that broke the breathing measurement is an office or
+  meeting problem: other people moving within a metre or two, talking, leaning back. Someone studying
+  sits close, still, alone and quiet, which is where the clearest signal and the only confident
+  correct answer came from.
+- **Both signals, not one.** Two independent measurements that can disagree are worth more than one
+  that cannot, and the comparison is built to say so when they do.
+- **The data stays with the person.** Nothing leaves the laptop, and the model is trained on this
+  person's own recordings rather than on a company's data set. That is a real difference from a
+  commercial fatigue monitor, and it is part of the point of the project.
+
+### 1. Opening session, about 4 minutes
+
+The mindfulness exercise, with the camera on throughout. It does three jobs at once:
+
+- **Checks that this person can be measured today at all.** Built on 12 December: before the exercise
+  starts, the tones play for 6 seconds and the level coming back is measured. Too weak, and it says
+  so and stops, instead of failing quietly for three and a half minutes. It separates two cases:
+  *weak* (sit closer, change the screen angle: posture moves this by 10 to 20 dB) and *absent*
+  (headphones or a Bluetooth speaker, so the tone never enters the room at all). Headphones are the
+  likeliest way this breaks for someone studying, and without the check it would look like a person
+  who simply cannot be measured.
+- **Grows the labelled data set** for this person, this laptop and this room: every paced block comes
+  with its correct answer.
+- **Sets today's baseline**: natural breathing rate, blink duration, eyes closed, and a self-rating.
+
+### 2. Repeat checks on a timer, 90 seconds each
+
+Default every 30 minutes, set in settings. `work_check.py` as it stands: no exercise, the person
+works through it, a panel in the corner says it is running. Each check is compared with two things,
+which mean different things:
+
+- **This morning's baseline:** has the day worn them down?
+- **The check before:** what has the last half hour done?
+
+**The self-rating is given once, at the start of the session** (decided 12 December). Asking it at
+every check would interrupt the person and anchor them on their last answer, and a rating given after
+seeing a result is worthless. So the person rates themselves once, and the machine measures the
+change from there. The cost is that there is only one reference point per session, which makes
+validation slower; `work_check.py --ask-rating` can still ask when a session is being used to
+validate rather than to work.
+
+### 3. Between checks
+
+**The trigger is the breathing measurement** (decided 12 December). Breathing keeps being measured
+between checks, and a sustained slowing is what raises the prompt.
+
+The risk this carries, recorded so it is not forgotten: natural unguided breathing is the weakest
+thing in the project. It was confirmed in 1 of 3 guided free blocks and in 1 of 3 live-meter tries,
+and when it is not confirmed the unconfirmed estimate wanders between about 11 and 25. So the trigger
+will mostly see nothing, and the danger is that it fires on noise, which tends to look like 25 to 30
+breaths per minute. Two guards follow from that and should be built with it: **a prompt needs the
+slowing to hold across several consecutive readings, not one**, and **readings above 25 per minute
+should not count**. For a proof of concept a trigger that rarely fires is honest; one that fires at
+random is not.
+
+Two practical costs of running it continuously, which point towards short bursts rather than a
+constant stream: the tone occupies the speakers and holds the volume up, which collides with calls
+and music, and the camera is better left off except during checks. Camera on for 90 seconds every
+30 minutes is about 3 % of the working day; camera on all day is a different product.
+
+### 4. When a check says "more tired"
+
+In the order the evidence supports them:
+
+| Prompt | What is known |
+|---|---|
+| Stand up and move | The best supported of the three, and the only one that does not depend on this software being right. |
+| A faster breathing pace | The pacer already runs at any pace. Slow paces calm; faster is the plausible energising direction. Not validated, and not tested here. |
+| Cooler, brighter screen | See below. Modest, mostly self-reported evidence. |
+
+**On the screen tint: the proposed yellow is the wrong direction.** Warm, yellow light is the
+wind-down setting. For alertness during the working day the evidence points the other way: in an
+office trial of 94 people, blue-enriched white light at 17 000 K improved self-reported alertness,
+concentration and daytime sleepiness compared with 4000 K white [11]; lab work found 6500 K raised
+subjective alertness against warmer light [12]. So if the app touches the screen when someone is
+flagged tired, it should go **cooler and brighter**, not yellow. Keep the warm, f.lux-style shift for
+the end of the day, where it belongs, and treat it as sleep protection rather than as an energiser.
+The evidence is largely self-reported and mixed, and brightness may matter as much as colour.
+
+### 5. The agenda: tasks sorted against the day
+
+Added on 12 December 2026. **Built and tested on made-up days; no real day has been planned with it.**
+
+You type in the day's tasks and rate each one from 1 (light) to 5 (demanding). The app predicts the
+energy curve for the day and puts the demanding work where the energy is predicted to be, leaving the
+light work for the dip. Fixed appointments keep their time; deadlines are respected; anything that
+does not fit is listed rather than dropped.
+
+**Where the prediction comes from, and why it is not made up.** One person's day cannot be predicted
+from the handful of recordings this project has. So the curve starts as the pattern that holds for
+people in general, and bends towards the person's own measurements as they accumulate:
+
+- **Sleep pressure** builds from waking and does not let up: process S of the two-process model [13][14].
+- **The body clock** works against it, strongest in the middle of the day: process C [13].
+- **The early-afternoon dip is real and is not about lunch.** It appears in people who ate nothing
+  and did not know the time, and is thought to follow the 12-hour harmonic of the body clock. A heavy
+  lunch makes it worse rather than causing it [15].
+- **Sleep inertia** makes the first hour after waking worse than the one after that.
+- **Chronotype** shifts the whole clock-driven part by 1.5 hours either way [16].
+
+**The numbers that produce this shape were tuned to match the pattern those papers describe. They are
+not fitted to a published parameter set, and they have never been fitted to a person.** The curve is
+a sensible default, not a measurement, and the app says so on every plan.
+
+**How it becomes personal.** Every measurement that produced an energy value counts towards the hours
+around it, and the whole adjustment is held back until there is enough of it, so three sessions cannot
+redraw the day. The plan prints what share of the curve is the person's own: 0 % today. On a made-up
+person who is flat in the morning and fine in the evening, 2 measurements moved the 09:00 prediction
+by 5 points, and 8 measurements moved it by 10 and shifted the day's peak to 17:00.
+
+**What this does not do.** It does not know what the tasks are, only the intensity typed in. It
+assumes a task can go anywhere its deadline allows, which is false for anything needing other people.
+It plans one day at a time, and it has never been tried on a real one.
+
+### 6. The trap this workflow walks into
+
+If the app always prompts when it says "more tired", it can never learn whether the prompt helped.
+The next check will often read better simply because these numbers wander. Two things are needed
+before any claim that an intervention works:
+
+- **How much the numbers wander on their own.** Two checks back to back, nothing changed in between.
+  Until that is known, no 30-minute change can be called real. This is the cheapest useful measurement
+  left and nothing else should be trusted before it.
+- **Sometimes not prompting.** Hold the prompt back on a share of the occasions when it would fire,
+  and compare. Without that, every result is "the person got better after we did something", which
+  is also what would happen if the prompt did nothing.
+
+11. Viola, James, Schlangen, Dijk (2008). Blue-enriched white light in the workplace improves
+    self-reported alertness, performance and sleep quality. *Scandinavian Journal of Work, Environment
+    & Health* 34(4):297-306. 94 office workers analysed. Read as a summary only.
+12. Chellappa and others, with Cajochen (2011), *PLOS ONE*: 6500 K light raised subjective alertness
+    and suppressed melatonin more than warmer light. Lab study. Read as a summary only.
+
+## The dashboard, from the hackathon partner
+
+Merged on 12 December 2026 from `hackathon-csi.zip`. The partner built a local dashboard around this
+project's measuring code and it now lives in [dashboard/](dashboard/). Their adapter was checked
+against the current code: nothing it needs is missing.
+
+**What it is.** `server.py` (standard library only, bound to 127.0.0.1) serves `index.html`, which is
+self-contained: no fonts, no CDN, no analytics, and every request it makes is a relative path to the
+local server. `sensors.py` imports `live_meter`, `eye_analysis`, `eye_minute` and `speaker_volume`
+from `tools/` and posts numbers to `localhost:8000`. The analysis rules are unchanged, the camera
+runs in its own process so it cannot disturb the sound, and only confirmed readings are sent.
+
+**What it adds that this project did not have**
+
+- **Five named breathing exercises**, with the pace written out: a square 4-4-4-4, a calm 4 in 6 out,
+  a long 4 in 8 out, a double sigh, and the full sequence. `planner.suggest()` picks one from the
+  last check. This is the "exercise to energise" the workflow asked for.
+- **A 1.5-minute baseline** (`nulmeting`: 24 s paced, then 60 s free) against this project's 3 m 40.
+  The free block is a full minute because the eye value needs one.
+- **A rolling 60-second eye window**, re-analysed every second, instead of one block at the end.
+  Checked against a 10-minute rolling window: 198 blinks, reading given.
+- **A 60x demo clock**, so half an hour of the workflow takes 30 seconds.
+- **Replanning on a measurement**: a break first, then light work, and deep work moved to the next
+  workday's peak. Fixed blocks never move.
+
+**Coere, and how it was made optional.** Coere is a cloud memory service and a sponsor of the
+hackathon, so it stays. It was wired in as a dependency: the profile came from it, and the server
+retried every 15 seconds forever until it answered. That is now turned around.
+
+- **The app runs on a profile worked out on this laptop**, by `local_profile()` in
+  [tools/energy_curve.py](tools/energy_curve.py): the person's peak and dip read off their own energy
+  curve. No network, no account.
+- **Coere is off unless switched on**, with `--coere` or `COERE_ENABLED=1`. Off, `_request` returns an
+  empty answer and no connection is attempted at all. Checked by making any socket call raise: zero
+  network calls, and every caller already treats an empty answer as "Coere knows nothing".
+- **Switched on, it only fills gaps.** Where both the person's own measurements and Coere have an
+  opinion, the measurements win.
+- **Nothing is sent unseen.** Writing needs `--clock --learn` *and* Coere on, every sentence is
+  printed to the terminal first, and `coere.outbox()` holds everything that left during the run.
+- **Values coming back from the cloud are checked** before they reach the page, because they land in
+  its markup and in an inline style. Only a real `HH:MM` or a sane number of minutes gets through.
+- **`known` still means "this person's own pattern"**, whichever source it came from, so
+  `explain()` cannot claim a personal dip that is really the published default shape.
+
+**The self-rating, put back in** (12 December). The dashboard asks the Karolinska scale once, on
+screen, before the first exercise, and refuses a second answer: a rating given after a value has been
+shown tells you nothing, and asking at every check anchors the person on their last answer. Each real
+measurement is then saved to [experiments/watch/](experiments/watch/) in the shape
+`fatigue_summary.py` already reads, so a dashboard session feeds the table, the comparison and the
+energy curve like any other. Demo and made-up data are never saved: a simulated day carries a made-up
+date, and writing that would quietly poison the person's own curve.
+
+**The two planners, joined** (12 December). They turned out to be complementary rather than
+competing, and each kept what it was better at:
+
+- **Laying out a normal day** is [tools/agenda.py](tools/agenda.py): tasks with an intensity from 1
+  to 5, placed so the demanding work lands on the predicted peak and the light work in the dip. The
+  dashboard now reads the real task list from [data/agenda.json](data/agenda.json) and shows that
+  instead of its demo day, translating intensity into the words it already used (4-5 deep, fixed
+  meeting, otherwise light).
+- **Reacting to a measurement** stays [dashboard/planner.py](dashboard/planner.py): a break first,
+  then light work, and deep work moved to the next workday's peak, with fixed blocks never moving.
+- **The forecast** now uses the day-curve rather than a trend line. It was a linear extrapolation of
+  the last four points, which needed at least two of them and could only ever run straight. It is now
+  the published-plus-personal curve, shifted so it passes through the latest real measurement, so it
+  shows the afternoon dip and the recovery after it and works from a single point. Without that curve
+  there is no forecast at all, rather than a guessed one.
+- **Where the peak and dip are** comes from `local_profile()`, so the replan sends deep work to the
+  person's own best window and not to a fixed `09:00`.
+
+**The small panel** (12 December). The full-screen dashboard is a demo view, not something to work
+beside, so the same server now also serves [dashboard/panel.html](dashboard/panel.html): a narrow
+panel that sits in the bottom right corner with two tabs, **Adem** (energy level, breathing rate and
+wave, blink numbers) and **Agenda** (the suggested exercise and today's tasks).
+
+- [dashboard/panel.py](dashboard/panel.py) opens it as an app window, no tabs and no address bar,
+  placed in the corner above the taskbar. A page cannot size or place itself, so this is what makes
+  it a panel rather than a browser tab. Without Edge or Chrome it falls back to an ordinary tab.
+- It uses its own small browser profile, so the size is honoured even when the browser is already
+  open and nothing touches the person's own profile or their logged-in sessions.
+- The breathing exercise needs room, so starting it from the panel opens the full view, which begins
+  the exercise straight away through the hook the partner already built.
+- The full view is kept for the demo and for the exercise itself. Nothing was removed.
+
+**The OME mark and the energy bar** (12 December). The app is called **OME** and its logo is a
+battery whose block is the charge, drawn in exactly this project's colours (#0e0d0b, #daa64e,
+#e9e1cd). The panel uses it twice over: the mark sits in the header
+([dashboard/ome-logo.png](dashboard/ome-logo.png), cropped from
+[docs/ome-titelkaart.png](docs/ome-titelkaart.png)), and the energy bar underneath is the same
+battery, filling with the measured level. Brass above 34, ember (#e5703a) and slowly pulsing below
+it, which is the empty-to-recovered story the film tells.
+
+Three things had to be fixed before it behaved on a real screen, each worth remembering:
+
+- **A browser window freezes when it is not focused.** The panel's clock stopped and the readings
+  stuck the moment it lost focus. `panel.py` now starts the browser with background timer throttling
+  and renderer backgrounding switched off. Those switches only apply to a browser process that is
+  *starting*, so the panel uses its own profile folder.
+- **The window's size is not the page's size.** On a scaled screen a window asked to be 380 wide laid
+  the page out at about 250, and everything spilled over the edge. The panel is now sized from one
+  `--u` unit tied to the viewport, so it is right at any width.
+- **A panel that fails silently is worse than one that admits it.** An error while drawing used to be
+  swallowed, leaving a frozen screen that looked alive. It is now written across the status line.
+
+Taking a picture of the window to check it needs the same care: `GetWindowRect` reports in logical
+pixels while `PrintWindow` draws in real ones, so an unaware capture quietly crops the right-hand
+side and looks like a layout bug.
+
+**Still to reconcile.** The thresholds differ: `FATIGUE_LIMIT 65` and `MIN_DROP 10` were chosen
+freely, where this project's are fractions of published effects.
+
 ## Files
 
 | Path | What it is |
@@ -446,6 +701,8 @@ For [1], [2], [3] and [9] only the summaries were read, and for [8] only the sum
 | [tools/live_meter.py](tools/live_meter.py) | The live meter: continuous tones and listening, rolling rate, the dial with the line. |
 | [tools/eye_minute.py](tools/eye_minute.py) | The camera minute: turns each picture into two eye-openness numbers. Also runs on its own. |
 | [tools/eye_analysis.py](tools/eye_analysis.py) | Blinks, eye closure, the fatigued-to-energised value, the breathing comparison, and the sources. |
+| [tools/agenda.py](tools/agenda.py) | Tasks, intensities, and the day sorted against predicted energy. |
+| [tools/energy_curve.py](tools/energy_curve.py) | The predicted day-curve, how a person's own measurements bend it, and the sources for it. |
 | [tools/work_check.py](tools/work_check.py) | The 90-second repeat check that runs while the person works, with the panel on screen. |
 | [tools/fatigue_summary.py](tools/fatigue_summary.py) | Table of all measurements, and `compare` for the change between two of them. |
 | [models/face_landmarker.task](models/face_landmarker.task) | Google's public face-landmark model (MediaPipe), used on the laptop only. |
@@ -459,6 +716,8 @@ For [1], [2], [3] and [9] only the summaries were read, and for [8] only the sum
 | [experiments/guided/](experiments/guided/) | The five guided sessions. The fifth also holds the eye minute. |
 | [experiments/live/](experiments/live/) | The three live-meter tries: a second-by-second timeline each, plus the measurements. |
 | [experiments/watch/](experiments/watch/) | The work checks: breathing, blinks and the self-rating per check. |
+| [dashboard/](dashboard/) | The local dashboard: server, the corner panel, the full view, sensor adapter, reactive planner, and the optional Coere client. [STARTEN.md](dashboard/STARTEN.md) explains running it. |
+| [data/agenda.json](data/agenda.json) | The task list and each person's waking time, chronotype and working hours. |
 
 Each recording is a `.json` report plus a `-features.npz` file with the 20-per-second measurements.
 Guided session 1 stores one tone (`iq`); sessions 2 to 4 store three (`iq_20000`, `iq_21000`,
@@ -478,13 +737,19 @@ Run from the `tools` folder:
 |---|---|
 | `python guided_breathing.py --label "who, where"` | Full guided session. |
 | `python guided_breathing.py --paces 12,18,9,free --count-free` | Other paces, and asks the person to count in the free block. |
-| `python guided_breathing.py --eyes --person A --label "where"` | Guided session ending with the 60-second camera minute. Asks the self-rating on screen first. |
+| `python guided_breathing.py --eyes --person A --label "where"` | Guided session with the camera on throughout. Checks the tone first, then asks the self-rating on screen. |
+| `python guided_breathing.py --eyes --skip-check` | The same without the 6-second tone check beforehand. |
 | `python guided_breathing.py --dry-run --no-window --eyes --kss 4` | Silent self-test including the eye part. No sound, no microphone, no camera. |
 | `python eye_minute.py` | The camera minute on its own, without breathing. `--dry-run tired` tests it without the camera. |
-| `python work_check.py --person A` | 90-second check while the person works. Run it again half an hour later. |
+| `python work_check.py --person A` | 90-second check while the person works. Run it again half an hour later. No self-rating asked. |
 | `python work_check.py --dry-run` | Silent self-test of the check. No sound, no microphone, no camera. |
 | `python fatigue_summary.py` | Table of all measurements. |
 | `python fatigue_summary.py compare` | The change between each measurement and the one before it. |
+| `python agenda.py --person A add "Write the report" -i 5 -m 90` | Add a task: intensity 1-5, minutes. `--at 14:00` fixes it, `--by 12:00` sets a deadline. |
+| `python agenda.py --person A settings --wake 07:00 --chronotype evening --day 08:30-18:00` | Waking time, chronotype and working hours. |
+| `python agenda.py --person A plan` | The day sorted against the predicted energy curve. |
+| `python agenda.py --person A curve` | The predicted curve on its own. |
+| `python energy_curve.py` | The published curve for all three chronotypes, for checking the shape. |
 | `python guided_breathing.py --dry-run --no-window` | Silent self-test on a made-up signal. No sound, no microphone. |
 | `python guided_breathing.py --dry-run --freeze 10.9` | Shows the window for 6 seconds at one moment, for design work. |
 | `python live_meter.py --label "who, where"` | Live meter until Esc, 10 minutes at most (`--max-minutes`). |

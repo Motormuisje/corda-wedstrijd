@@ -207,7 +207,8 @@ def breathing_check(rate, earlier_rates, energy_value):
 # How big a change has to be before it counts as a move. Each is a fraction of a published
 # alert-to-drowsy difference. The fractions are a judgement call, not a published figure.
 MOVE_BLINK_MS = (DROWSY_BLINK_MS - ALERT_BLINK_MS) / 3      # 19 ms, a third of the 57 ms gap [1]
-MOVE_PERCLOS = PERCLOS_DROWSY / 3                           # 2.7 %, a third of the warning level [6]
+MOVE_PERCLOS = 100 * PERCLOS_DROWSY / 3                     # 2.7 %, a third of the warning level [6]
+                                                            # in percent: record_of stores it that way
 MOVE_BREATHING = BREATH_DROWSY_DROP / 2                     # 1.75 per minute, half the published drop [8]
 SIGNS = (('mean_blink_duration_ms', 'blink duration', MOVE_BLINK_MS, 'ms', 1, '{:+.0f}'),
          ('perclos_without_blinks', 'eyes closed', MOVE_PERCLOS, '% of the time', 1, '{:+.1f}'),
@@ -296,7 +297,8 @@ def synthetic_minute(state='alert', seconds=60.0, fps=30.0, seed=3):
     t = np.cumsum(np.full(int(seconds * fps), 1 / fps) + rng.normal(0, 0.0015, int(seconds * fps)))
     opened, closed = 0.30, 0.09
     openness = np.ones(len(t))
-    count, close_s, open_s = (16, 0.063, 0.138) if state == 'alert' else (20, 0.085, 0.185)
+    per_minute, close_s, open_s = (16, 0.063, 0.138) if state == 'alert' else (20, 0.085, 0.185)
+    count = max(2, round(per_minute * seconds / 60))
     gap = (seconds - 5) / count                                              # spread out, so blinks never overlap
     starts = [s for s in 2 + gap * (np.arange(count) + rng.uniform(0.1, 0.6, count))
               if state == 'alert' or min(abs(s - 15.5), abs(s - 41.5)) > 2.5]

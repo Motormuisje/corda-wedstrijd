@@ -5,3 +5,11 @@ __pycache__/
 
 # Export archives; the ui-export folder itself is tracked
 *.zip
+
+# Secrets. The Coere key is passed by hand, never through the repo.
+.env
+.env.*
+!.env.example
+
+# Camera footage for the trailer: shows a face, never goes to the public repository
+trailer-footage/

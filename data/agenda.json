@@ -1,0 +1,116 @@
+{
+  "people": {
+    "demo": {
+      "wake": "07:00",
+      "chronotype": "intermediate",
+      "day_start": "08:00",
+      "day_end": "18:00"
+    },
+    "edge": {
+      "day_start": "08:00",
+      "day_end": "18:00"
+    }
+  },
+  "tasks": [
+    {
+      "id": 1,
+      "person": "demo",
+      "name": "Write the grant section",
+      "intensity": 5,
+      "minutes": 90,
+      "at": null,
+      "by": null,
+      "done": false,
+      "added": "2026-12-12T13:52:46.071633+01:00"
+    },
+    {
+      "id": 2,
+      "person": "demo",
+      "name": "Inbox and admin",
+      "intensity": 2,
+      "minutes": 30,
+      "at": null,
+      "by": null,
+      "done": false,
+      "added": "2026-12-12T13:52:46.245309+01:00"
+    },
+    {
+      "id": 3,
+      "person": "demo",
+      "name": "Statistics for chapter 3",
+      "intensity": 5,
+      "minutes": 60,
+      "at": null,
+      "by": null,
+      "done": false,
+      "added": "2026-12-12T13:52:46.418874+01:00"
+    },
+    {
+      "id": 4,
+      "person": "demo",
+      "name": "Team call",
+      "intensity": 3,
+      "minutes": 60,
+      "at": "14:00",
+      "by": null,
+      "done": false,
+      "added": "2026-12-12T13:52:46.593180+01:00"
+    },
+    {
+      "id": 5,
+      "person": "demo",
+      "name": "Tidy references",
+      "intensity": 1,
+      "minutes": 45,
+      "at": null,
+      "by": null,
+      "done": false,
+      "added": "2026-12-12T13:52:46.767641+01:00"
+    },
+    {
+      "id": 6,
+      "person": "demo",
+      "name": "Submit the form",
+      "intensity": 1,
+      "minutes": 15,
+      "at": null,
+      "by": "12:00",
+      "done": true,
+      "added": "2026-12-12T13:52:46.943802+01:00"
+    },
+    {
+      "id": 7,
+      "person": "edge",
+      "name": "Marathon task",
+      "intensity": 4,
+      "minutes": 240,
+      "at": null,
+      "by": null,
+      "done": false,
+      "added": "2026-12-12T13:54:07.006001+01:00"
+    },
+    {
+      "id": 8,
+      "person": "edge",
+      "name": "Too late",
+      "intensity": 2,
+      "minutes": 60,
+      "at": null,
+      "by": "09:30",
+      "done": false,
+      "added": "2026-12-12T13:54:07.334735+01:00"
+    },
+    {
+      "id": 9,
+      "person": "edge",
+      "name": "Clash",
+      "intensity": 3,
+      "minutes": 60,
+      "at": "22:00",
+      "by": null,
+      "done": false,
+      "added": "2026-12-12T13:54:07.666567+01:00"
+    }
+  ],
+  "next_id": 10
+}

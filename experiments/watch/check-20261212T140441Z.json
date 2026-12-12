@@ -1,0 +1,214 @@
+{
+  "utc": "2026-12-12T14:03:09.511922+00:00",
+  "kind": "work_check",
+  "person": "A",
+  "label": "reference check (redo, C920 camera, fixed exposure), quiet room (second location), to be repeated after 30 minutes",
+  "duration_s": 90,
+  "self_rating_kss": 4,
+  "speaker_volume": {
+    "before_percent": 38.0,
+    "was_muted": false,
+    "during_percent": 75.0
+  },
+  "camera": {
+    "index": 1,
+    "exposure": -6.0
+  },
+  "audio_status_events": 0,
+  "breathing": {
+    "carriers_hz": [
+      20000,
+      21000,
+      21500
+    ],
+    "carrier_levels_db": {
+      "20000": [
+        -65.81550273124712,
+        -66.30927596965353
+      ],
+      "21000": [
+        -60.66211605154215,
+        -74.8507446881811
+      ],
+      "21500": [
+        -62.579736937786095,
+        -78.26683347858878
+      ]
+    },
+    "analysed_carrier_hz": 21000,
+    "tone_level_db": [
+      -60.66211605154215,
+      -74.8507446881811
+    ],
+    "tone_level_ok": true,
+    "tone_ok_threshold_db": -79.0,
+    "analysed_seconds": 84.9,
+    "estimated_breaths_per_minute": 19.672131147540984,
+    "features_agreeing": 3,
+    "reading_given": false,
+    "feature_lags_s": [
+      3.1,
+      3.05,
+      1.95,
+      2.85,
+      3.5
+    ]
+  },
+  "eyes": {
+    "seconds": 83.82314968109131,
+    "frames": 2516,
+    "frames_per_second": 31.20529722490886,
+    "face_found_fraction": 1.0,
+    "reading_given": true,
+    "problems": [],
+    "open_level": 0.2752780982652957,
+    "closed_level": 0.14028420041754694,
+    "full_closure_seen": true,
+    "blink_count": 16,
+    "long_closure_count": 2,
+    "interrupted_events": 0,
+    "blinks_per_minute": 12.88426889360404,
+    "mean_blink_duration_ms": 311.60821459348995,
+    "mean_half_closed_ms": 136.62760189527546,
+    "mean_reopening_ms": 136.31352025932574,
+    "perclos_all": 0.014308426073131956,
+    "perclos_without_blinks": 0.0011923688394276629,
+    "blink_duration_score": 0.0,
+    "eye_closure_score": 98.50953895071541,
+    "energy_value": 0.0,
+    "energy_band": "fatigued",
+    "blinks": [
+      {
+        "at_s": 12.387356256689682,
+        "duration_ms": 462.9357550440052,
+        "half_closed_ms": 78.43104374980214,
+        "reopening_ms": 239.41828856752068
+      },
+      {
+        "at_s": 14.910911292018628,
+        "duration_ms": 225.58510850038022,
+        "half_closed_ms": 59.846302641524574,
+        "reopening_ms": 119.15289209348856
+      },
+      {
+        "at_s": 16.68633937079852,
+        "duration_ms": 211.8807427333659,
+        "half_closed_ms": 89.04606642612478,
+        "reopening_ms": 118.87251807728205
+      },
+      {
+        "at_s": 22.89826549906418,
+        "duration_ms": 272.7093287755776,
+        "half_closed_ms": 120.59498836509164,
+        "reopening_ms": 141.7207363544577
+      },
+      {
+        "at_s": 34.021292209669866,
+        "duration_ms": 241.60482392741042,
+        "half_closed_ms": 110.29223423541623,
+        "reopening_ms": 132.7133833027716
+      },
+      {
+        "at_s": 38.27438338567933,
+        "duration_ms": 413.49478182023347,
+        "half_closed_ms": 193.35621918716583,
+        "reopening_ms": 191.86056238206106
+      },
+      {
+        "at_s": 40.280871361621955,
+        "duration_ms": 248.33542179612775,
+        "half_closed_ms": 107.27288119122846,
+        "reopening_ms": 116.07533708374973
+      },
+      {
+        "at_s": 45.97349269753085,
+        "duration_ms": 456.9378938690202,
+        "half_closed_ms": 181.75247202656664,
+        "reopening_ms": 155.09503060957996
+      },
+      {
+        "at_s": 48.98065986451056,
+        "duration_ms": 385.4050336098377,
+        "half_closed_ms": 182.37285782558388,
+        "reopening_ms": 214.06607003459754
+      },
+      {
+        "at_s": 50.59140089667921,
+        "duration_ms": 421.662647420329,
+        "half_closed_ms": 280.8615027151049,
+        "reopening_ms": 136.85984686371455
+      },
+      {
+        "at_s": 59.04581475191513,
+        "duration_ms": 244.81891764370778,
+        "half_closed_ms": 112.32673582925656,
+        "reopening_ms": 91.09121133093367
+      },
+      {
+        "at_s": 61.08265229286933,
+        "duration_ms": 186.62259235326908,
+        "half_closed_ms": 99.19624391753246,
+        "reopening_ms": 90.51809296116176
+      },
+      {
+        "at_s": 62.43451926131445,
+        "duration_ms": 154.77751930714115,
+        "half_closed_ms": 77.95908395289075,
+        "reopening_ms": 47.03898960639208
+      },
+      {
+        "at_s": 66.76647261142162,
+        "duration_ms": 411.61846437548394,
+        "half_closed_ms": 238.94163802101787,
+        "reopening_ms": 158.00705737856902
+      },
+      {
+        "at_s": 71.36638478864259,
+        "duration_ms": 440.1447601337575,
+        "half_closed_ms": 182.6648546735754,
+        "reopening_ms": 141.38604000302735
+      },
+      {
+        "at_s": 77.24399362447166,
+        "duration_ms": 207.19764218619235,
+        "half_closed_ms": 71.12650556652511,
+        "reopening_ms": 87.14026749990467
+      }
+    ],
+    "long_closures": [
+      {
+        "at_s": 2.5358317216184147,
+        "duration_ms": 655.3231484992765,
+        "half_closed_ms": 132.59381633373835,
+        "reopening_ms": 357.06130313027984
+      },
+      {
+        "at_s": 2.6758796611455864,
+        "duration_ms": 715.7838832223231,
+        "half_closed_ms": 41.90271424916858,
+        "reopening_ms": 260.379708281647
+      }
+    ],
+    "anchors": {
+      "blink_ms_alert": 202.0,
+      "blink_ms_drowsy": 259.0,
+      "perclos_drowsy": 0.08,
+      "fixed": "2026-12-12, before the first eye recording"
+    },
+    "notes": [
+      "0 = fatigued, 100 = energised. Anchors come from other equipment and other people; provisional.",
+      "Blink timing is limited by the camera: one frame is about 32 ms.",
+      "Blink rate is reported but not scored: it depends strongly on the task."
+    ]
+  },
+  "breathing_check": {
+    "natural_breaths_per_minute": null,
+    "unconfirmed_estimate": 19.672131147540984
+  },
+  "notes": [
+    "Natural breathing, no pacing: the rate has nothing to check it against.",
+    "The person was told the check was running; a panel was on screen throughout.",
+    "No picture, no video and no raw audio is saved.",
+    "The fatigued-to-energised value uses anchors from published studies on other equipment; it has not been validated here."
+  ]
+}

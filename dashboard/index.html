@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Energiemeter</title>
+<style>
+/* Look taken from Anas's design sheet: instrument dial, brass on oil-black, flat, thin lines. */
+:root {
+  --bg: #0e0d0b; --face: #14120f; --gunmetal: #3c3830; --steel: #686154;
+  --brass: #daa64e; --brass-dim: #967034; --ember: #1e180f; --bone: #e9e1cd;
+  --muted: #9a927f; --alert: #e5703a;
+  --u: min(1vw, 1.78vh);
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--bg); }
+body {
+  color: var(--bone); font-family: Bahnschrift, "DIN Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
+  font-stretch: 75%; font-size: calc(var(--u) * 1.15); font-weight: 350;
+  display: grid; grid-template-rows: auto 1fr auto; padding: calc(var(--u) * 1.8) calc(var(--u) * 2.4);
+  gap: calc(var(--u) * 1.5);
+}
+.label { color: var(--muted); letter-spacing: .16em; text-transform: uppercase; font-size: calc(var(--u) * 1.05); }
+.value { font-weight: 600; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+header { display: flex; align-items: center; gap: calc(var(--u) * 2.4); }
+h1 { font-size: calc(var(--u) * 2); font-weight: 600; letter-spacing: .2em; text-transform: uppercase; margin-right: auto; }
+.sensor::before { content: ""; display: inline-block; width: .6em; height: .6em; border-radius: 50%;
+  border: 1.5px solid var(--steel); margin-right: .6em; }
+.sensor.live { color: var(--bone); }
+.sensor.live::before { background: var(--brass); border-color: var(--brass); }
+#energy { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; gap: calc(var(--u) * .9); }
+#level { font-size: calc(var(--u) * 5.6); line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
+#level.low { color: var(--alert); }
+#delta { font-size: calc(var(--u) * 1.4); margin-left: .5em; color: var(--muted); }
+#verdict, #outlook { font-size: calc(var(--u) * 1.4); line-height: 1.35; text-wrap: pretty; }
+#outlook { color: var(--brass); min-height: 2.7em; }
+#next { display: flex; align-items: center; justify-content: space-between; gap: 1em; }
+#next button { font-size: calc(var(--u) * 1.1); padding: .55em .9em; }
+#next .on { color: var(--brass); }
+#demo { color: var(--bg); background: var(--brass); padding: .2em .7em; font-weight: 600; }
+[hidden] { display: none !important; }
+
+main { display: grid; grid-template-columns: 29fr 45fr 26fr; min-height: 0; }
+section { min-width: 0; min-height: 0; padding: 0 calc(var(--u) * 2); border-left: 1px solid var(--gunmetal); }
+section:first-child { padding-left: 0; border: 0; }
+section:last-child { padding-right: 0; }
+
+#meters { display: grid; grid-template-rows: 38fr 62fr; gap: calc(var(--u) * 1.6); }
+#gauges { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 1.6); min-height: 0; }
+.gauge { display: flex; flex-direction: column; align-items: center; min-height: 0; }
+.gauge svg { flex: 1; min-height: 0; width: 100%; }
+#eyes { display: grid; align-content: space-evenly; }
+#eyes dd { margin: 0; font-size: calc(var(--u) * 2.4); line-height: 1.15; font-weight: 600; font-variant-numeric: tabular-nums; }
+#eyes small { font-size: calc(var(--u) * 1.2); font-weight: 350; color: var(--muted); }
+.needle { transition: transform .5s ease-out; }
+.gauge text { font-weight: 600; fill: var(--bone); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.gauge.alert .arc { stroke: var(--alert); } .gauge.alert text { fill: var(--alert); }
+
+#breath { min-height: 0; display: grid; grid-template-rows: auto 1fr auto; gap: calc(var(--u) * 1); }
+.readout { display: flex; gap: calc(var(--u) * 4); align-items: flex-end; }
+.readout .value { font-size: calc(var(--u) * 5.6); line-height: 1; }
+.readout .small .value { font-size: calc(var(--u) * 2.8); color: var(--brass); }
+.readout .unit { font-size: calc(var(--u) * 1.4); color: var(--muted); font-weight: 350; margin-left: .3em; }
+canvas.wave { width: 100%; height: 100%; display: block; min-height: 0; }
+
+#agenda { display: grid; grid-template-rows: auto 1fr auto; gap: calc(var(--u) * .8); }
+.days { display: grid; grid-template-columns: 1fr 1fr; padding-left: calc(var(--u) * 3.6); }
+.days b { font-weight: 600; color: var(--bone); }
+#grid { position: relative; min-height: 0; margin-left: calc(var(--u) * 3.6); border-top: 1px solid var(--gunmetal); }
+.hour { position: absolute; left: 0; right: 0; border-top: 1px solid #25221d; }
+.hour span { position: absolute; right: 100%; top: -.7em; margin-right: .7em; color: var(--muted);
+  font-size: calc(var(--u) * 1); font-variant-numeric: tabular-nums; }
+.zone { position: absolute; width: 50%; background: repeating-linear-gradient(135deg, #daa64e1c 0 2px, transparent 2px 9px); }
+.zone.dip { background: repeating-linear-gradient(135deg, #68615440 0 1px, transparent 1px 6px); }
+#memory { display: flex; flex-wrap: wrap; gap: .3em 1.2em; padding-left: calc(var(--u) * 3.6); color: var(--bone); font-size: calc(var(--u) * 1.1); }
+#memory .label { color: var(--brass); }
+#memory i { display: inline-block; position: static; width: 1.5em; height: .8em; margin-right: .5em; border: 1px solid var(--steel); }
+#nowline { position: absolute; left: 0; width: calc(50% - var(--u) * .8); border-top: 2px solid var(--brass); z-index: 3; }
+.block {
+  position: absolute; width: calc(50% - var(--u) * .8); overflow: hidden; padding: 0 .6em; display: flex;
+  align-items: center; gap: .6em; background: var(--face); border: 1px solid var(--steel); white-space: nowrap;
+  font-size: calc(var(--u) * 1.2); line-height: 1; z-index: 2;
+  transition: top 1.1s cubic-bezier(.6,0,.2,1), left 1.1s cubic-bezier(.6,0,.2,1), height 1.1s, opacity .6s;
+}
+.block .t { overflow: hidden; text-overflow: ellipsis; }
+.block .tag { margin-left: auto; color: var(--brass); font-size: .82em; letter-spacing: .08em; }
+.block.deep { background: var(--ember); border-color: var(--brass-dim); }
+.block.break { background: var(--brass); border-color: var(--brass); color: var(--bg); font-weight: 600; z-index: 4; font-size: calc(var(--u) * .95); }
+.block.break .tag { color: var(--bg); }
+.block.past { opacity: .45; }
+.block.tall { align-items: flex-start; padding-top: .5em; }
+
+footer { display: flex; align-items: center; gap: calc(var(--u) * 2.4); border-top: 1px solid var(--gunmetal);
+  padding-top: calc(var(--u) * 1.4); min-height: calc(var(--u) * 6.4); }
+#message { font-size: calc(var(--u) * 1.65); line-height: 1.35; flex: 1; text-wrap: pretty; }
+footer.on { border-top: 2px solid var(--brass); }
+button { font: inherit; font-weight: 600; font-size: calc(var(--u) * 1.35); letter-spacing: .08em; cursor: pointer;
+  color: var(--bone); background: transparent; border: 1.5px solid var(--steel); padding: .75em 1.3em; white-space: nowrap; }
+button:hover { border-color: var(--brass); }
+footer.on button { background: var(--brass); border-color: var(--brass); color: var(--bg); }
+:focus-visible { outline: 2px solid var(--bone); outline-offset: 3px; }
+
+#pacer { position: fixed; inset: 0; background: var(--bg); z-index: 10; display: grid;
+  grid-template-columns: 1fr 100vh 1fr; }
+#pacer canvas.dial { width: 100vh; height: 100vh; grid-column: 2; }
+#pacer aside { align-self: center; padding-right: calc(var(--u) * 3); display: grid; gap: calc(var(--u) * 1); }
+#pacer aside .value { font-size: calc(var(--u) * 4.4); line-height: 1; }
+#pacer aside canvas { height: calc(var(--u) * 11); }
+#choice { align-self: center; padding-left: calc(var(--u) * 3); display: grid; gap: calc(var(--u) * 1); justify-items: start; }
+#why { font-size: calc(var(--u) * 1.4); line-height: 1.35; text-wrap: pretty; }
+#list { display: grid; gap: calc(var(--u) * .7); width: 100%; max-width: calc(var(--u) * 21); }
+#choice button { font-size: calc(var(--u) * 1.25); text-align: left; white-space: normal; padding: .6em .9em; letter-spacing: .04em; }
+#choice small { display: block; font-size: .86em; font-weight: 350; color: var(--muted); margin-top: .25em; }
+#choice em { float: right; font-style: normal; font-weight: 350; font-size: .86em; color: var(--brass); }
+.note { color: var(--muted); font-size: calc(var(--u) * 1.05); }
+#choice button[aria-pressed=true] { border-color: var(--brass); color: var(--brass); }
+#rating { position: fixed; inset: 0; background: var(--bg); z-index: 11; display: grid;
+  place-content: center; gap: calc(var(--u) * 1.1); justify-items: start; padding: calc(var(--u) * 3); }
+#rating h2 { font-size: calc(var(--u) * 2.2); font-weight: 600; letter-spacing: .18em; text-transform: uppercase; }
+#rating ol { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(var(--u) * .5); }
+#rating li { display: flex; gap: calc(var(--u) * 1.4); align-items: baseline; font-size: calc(var(--u) * 1.35); }
+#rating b { color: var(--brass); font-weight: 600; min-width: 1.1em; font-size: calc(var(--u) * 1.7); }
+@media (prefers-reduced-motion: reduce) { .block, .needle { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="name"></h1>
+  <span class="label" id="demo" hidden>Demodata</span>
+  <span class="label" id="speed" hidden></span>
+  <span class="label sensor" id="camera">Camera</span>
+  <span class="label sensor" id="sonar">Sonar</span>
+  <span class="label" id="clock"></span>
+</header>
+
+<main>
+  <section id="meters">
+  <div id="gauges">
+    <div class="gauge" id="g-fatigue"><span class="label">Vermoeidheid</span></div>
+    <dl id="eyes">
+      <div><dt class="label">Knipperduur</dt><dd><span id="e-ms">–</span> <small>ms</small></dd></div>
+      <div><dt class="label">Ogen dicht</dt><dd><span id="e-closed">–</span> <small>% van de tijd</small></dd></div>
+      <div><dt class="label">Knipperen</dt><dd><span id="e-rate">–</span> <small>per minuut</small></dd></div>
+    </dl>
+  </div>
+  <div id="breath">
+    <div class="readout">
+      <div><div class="label">Ademhaling</div><span class="value" id="rpm">–</span><span class="unit">per minuut</span></div>
+      <div class="small"><div class="label">Bij je start</div><span class="value" id="base">–</span></div>
+    </div>
+    <canvas class="wave" id="wave"></canvas>
+    <div class="label">Laatste 30 seconden</div>
+  </div>
+  </section>
+  <section id="agenda">
+    <div class="days label"><span id="day0"></span><span id="day1"></span></div>
+    <div id="grid"><div id="nowline"></div></div>
+    <div id="memory"></div>
+  </section>
+  <section id="energy">
+    <div><div class="label">Energieniveau</div><span id="level">–</span><span id="delta"></span></div>
+    <p id="verdict"></p>
+    <canvas class="wave" id="curve"></canvas>
+    <p id="outlook"></p>
+    <div id="next"><span class="label" id="nexttext"></span><button id="check" hidden>Meet nu</button></div>
+  </section>
+</main>
+
+<footer id="foot">
+  <p id="message" role="status"></p>
+  <button id="start">Start ademoefening</button>
+</footer>
+
+<div id="rating" hidden>
+  <span class="label">Voor we beginnen</span>
+  <h2>Hoe voel je je nu?</h2>
+  <ol id="kss"></ol>
+  <p class="note">Druk op een cijfer. Dit wordt één keer per sessie gevraagd, vóór er iets gemeten is.</p>
+</div>
+
+<div id="pacer" hidden>
+  <div id="choice">
+    <span class="label">Oefening</span>
+    <p id="why"></p>
+    <div id="list"></div>
+    <p class="note">Stop als je duizelig wordt.</p>
+  </div>
+  <canvas class="dial"></canvas>
+  <aside>
+    <span class="label">Jouw ademhaling</span>
+    <div><span class="value" id="rpm2">–</span> <span class="label">per minuut</span></div>
+    <canvas class="wave" id="wave2"></canvas>
+  </aside>
+</div>
+
+<script>
+const APP_NAME = "Naam volgt";          // <- één plek om de naam te wijzigen
+const DAY_START = 9, DAY_END = 17.5;
+
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C = Object.fromEntries(["bg","face","gunmetal","steel","brass","brass-dim","ember","bone","muted","alert"].map(n => [n, css("--" + n)]));
+$("name").textContent = document.title = APP_NAME;
+
+/* ---------- gauges ---------- */
+const polar = (r, deg) => [100 + r * Math.sin(deg * Math.PI / 180), 100 - r * Math.cos(deg * Math.PI / 180)];
+const angle = v => -130 + 260 * v / 100;
+function arc(r, a, b) {
+  const [x0, y0] = polar(r, a), [x1, y1] = polar(r, b);
+  return `M${x0} ${y0}A${r} ${r} 0 ${b - a > 180 ? 1 : 0} 1 ${x1} ${y1}`;
+}
+function makeGauge(id, limit, highIsBad) {
+  let ticks = "";
+  for (let i = 0; i <= 50; i++) {
+    const major = i % 5 === 0, a = angle(i * 2), [x0, y0] = polar(82, a), [x1, y1] = polar(major ? 90 : 86, a);
+    ticks += `<path d="M${x0} ${y0}L${x1} ${y1}" stroke="${major ? C.steel : C.gunmetal}" stroke-width="${major ? 1.4 : 1}"/>`;
+  }
+  const zone = highIsBad ? arc(78, angle(limit), angle(100)) : arc(78, angle(0), angle(limit));
+  $(id).insertAdjacentHTML("beforeend", `<svg viewBox="2 4 196 166" aria-hidden="true">
+    <path d="${arc(78, -130, 130)}" fill="none" stroke="${C.steel}" stroke-width="1.2"/>${ticks}
+    <path class="arc" d="${zone}" fill="none" stroke="${C["brass-dim"]}" stroke-width="4"/>
+    <g class="needle" style="transform-origin:100px 100px"><path d="M100 46V29" stroke="${C.brass}" stroke-width="3.4" stroke-linecap="round"/></g>
+    <text x="100" y="117" font-size="50">–</text></svg>`);
+}
+function setGauge(id, v, limit, highIsBad) {
+  const g = $(id), has = v != null;
+  g.querySelector("text").textContent = has ? Math.round(v) : "–";
+  g.querySelector(".needle").style.transform = `rotate(${angle(has ? v : 0)}deg)`;
+  g.querySelector(".needle").style.opacity = has ? 1 : .25;
+  g.classList.toggle("alert", has && (highIsBad ? v >= limit : v <= limit));
+}
+
+/* ---------- breathing graph ---------- */
+function fit(canvas) {
+  const d = devicePixelRatio || 1, w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d);
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  return [canvas.getContext("2d"), w, h, d];
+}
+let scale = 0;                           // slow auto-scale: holding your breath stays visibly flat
+function drawWave(canvas, wave) {
+  const [c, w, h, d] = fit(canvas);
+  if (!w || !h) return;
+  c.clearRect(0, 0, w, h);
+  c.strokeStyle = C.gunmetal; c.lineWidth = d;
+  for (let i = 0; i <= 6; i++) { const x = Math.min(w - d / 2, Math.max(d / 2, w * i / 6)); c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.globalAlpha = .55; c.stroke(); }
+  c.globalAlpha = 1; c.beginPath(); c.moveTo(0, h / 2); c.lineTo(w, h / 2); c.stroke();
+  if (!wave || wave.length < 2) return;
+  const mid = (Math.max(...wave) + Math.min(...wave)) / 2;
+  c.strokeStyle = C.brass; c.lineWidth = 3 * d; c.lineJoin = "round"; c.beginPath();
+  wave.forEach((v, i) => c.lineTo(w * i / (wave.length - 1), h / 2 - (v - mid) / (scale || 1) * h * .4));
+  c.stroke();
+}
+function updateScale(wave) {
+  if (!wave || wave.length < 2) { scale = 0; return; }
+  const amp = (Math.max(...wave) - Math.min(...wave)) / 2;
+  scale = Math.max(amp, scale * .998, .3);      // never blow noise up to a full wave
+}
+
+/* ---------- agenda ---------- */
+const hourOf = iso => +iso.slice(11, 13) + +iso.slice(14, 16) / 60;
+const pct = h => (h - DAY_START) / (DAY_END - DAY_START) * 100;
+const hhmm = s => +s.slice(0, 2) + +s.slice(3, 5) / 60;
+const dayName = iso => new Date(iso + "T12:00").toLocaleDateString("nl-BE", { weekday: "long", day: "numeric", month: "long" });
+for (let h = DAY_START; h < DAY_END; h++)
+  $("grid").insertAdjacentHTML("beforeend", `<div class="hour" style="top:${pct(h)}%"><span>${String(h).padStart(2, "0")}:00</span></div>`);
+
+const blocks = new Map();
+let agendaSeen = "";
+function drawAgenda(s) {
+  const key = JSON.stringify([s.agenda, s.now, s.profile]);
+  if (key === agendaSeen) return;
+  agendaSeen = key;
+  const today = s.now.slice(0, 10);
+  $("day0").innerHTML = `<b>${dayName(today)}</b>`;
+  $("day1").innerHTML = `<b>${dayName(s.next_day)}</b>`;
+  $("nowline").style.top = pct(hourOf(s.now)) + "%";
+  $("nowline").hidden = hourOf(s.now) < DAY_START || hourOf(s.now) > DAY_END;
+
+  document.querySelectorAll("#grid .zone").forEach(z => z.remove());
+  const zone = (a, b, col, kind) => $("grid").insertAdjacentHTML("afterbegin",
+    `<div class="zone ${kind}" style="left:${col * 50}%;top:${pct(hhmm(a))}%;height:${pct(hhmm(b)) - pct(hhmm(a))}%"></div>`);
+  const p = s.profile;
+  for (const col of [0, 1]) {
+    if (p.peak_start && p.peak_end) zone(p.peak_start, p.peak_end, col, "peak");
+    if (p.dip_start && p.dip_end) zone(p.dip_start, p.dip_end, col, "dip");
+  }
+  const facts = [];
+  if (p.peak_start && p.peak_end) facts.push(`<span><i class="zone peak"></i>piek ${p.peak_start}–${p.peak_end}</span>`);
+  if (p.dip_start && p.dip_end) facts.push(`<span><i class="zone dip"></i>dip ${p.dip_start}–${p.dip_end}</span>`);
+  if (p.break_minutes) facts.push(`<span>pauze van ${p.break_minutes} min</span>`);
+  const src = s.profile_source || { local: [], coere: [] };
+  const where = src.coere && src.coere.length
+    ? (src.local && src.local.length ? "Eigen metingen + Coere" : "Coere onthoudt")
+    : "Uit je eigen metingen";
+  $("memory").innerHTML = facts.length ? `<span class="label">${where}</span>${facts.join("")}` : "";
+
+  const count = {}, used = new Set();
+  for (const b of s.agenda) {
+    const n = count[b.title] = (count[b.title] || 0) + 1, id = b.title + "#" + n;
+    used.add(id);
+    let el = blocks.get(id);
+    if (!el) {
+      el = document.createElement("div");
+      el.innerHTML = '<span class="t"></span><span class="tag"></span>';
+      el.style.opacity = 0;
+      $("grid").append(el); blocks.set(id, el);
+      requestAnimationFrame(() => requestAnimationFrame(() => el.style.opacity = ""));
+    }
+    el.className = `block ${b.kind}` + (b.end <= s.now ? " past" : "") + (hourOf(b.end) - hourOf(b.start) > .7 ? " tall" : "");
+    el.title = `${b.start.slice(11)}–${b.end.slice(11)} ${b.title}`;
+    el.querySelector(".t").textContent = b.title;
+    el.querySelector(".tag").textContent = b.new ? "nieuw" : b.moved ? "verplaatst" : "";
+    el.style.left = b.start.slice(0, 10) === today ? "0%" : "50%";
+    el.style.top = pct(hourOf(b.start)) + "%";
+    el.style.height = `calc(${pct(hourOf(b.end)) - pct(hourOf(b.start))}% - 2px)`;
+  }
+  for (const [id, el] of blocks) if (!used.has(id)) { el.remove(); blocks.delete(id); }
+}
+
+/* ---------- state ---------- */
+/* ---------- energy level: measured points, then the expected course ---------- */
+function drawCurve(s) {
+  const [c, w, h, d] = fit($("curve"));
+  if (!w || !h) return;
+  const fs = Math.max(11 * d, h * .045), L = fs * 1.9, B = fs * 1.7, T = fs * .6, R = fs * .6;
+  const X = iso => L + (hourOf(iso) - DAY_START) / (DAY_END - DAY_START) * (w - L - R), Y = v => T + (1 - v / 100) * (h - T - B);
+  c.clearRect(0, 0, w, h);
+  c.font = `${fs}px Bahnschrift, "Arial Narrow", sans-serif`; c.fontStretch = "condensed"; c.fillStyle = C.muted;
+  c.textBaseline = "middle"; c.textAlign = "right"; c.lineWidth = d;
+  for (const v of [0, 50, 100]) {
+    c.fillText(v, L - fs * .5, Y(v)); c.strokeStyle = C.gunmetal; c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(w - R, Y(v)); c.stroke();
+  }
+  c.textAlign = "center";
+  for (const x of [9, 11, 13, 15, 17]) c.fillText(x + "u", X(`0000-00-00T${String(x).padStart(2, "0")}:00`), h - B * .45);
+  const lim = s.limits.level;
+  c.strokeStyle = C.alert; c.setLineDash([2 * d, 4 * d]); c.beginPath(); c.moveTo(L, Y(lim)); c.lineTo(w - R, Y(lim)); c.stroke(); c.setLineDash([]);
+  c.fillStyle = C.alert; c.textAlign = "left"; c.fillText("grens", L + fs * .3, Y(lim) + fs * .8);
+  if (!s.points.length) return;
+  const last = s.points[s.points.length - 1];
+  const path = (pts, dash, col, lw) => { c.setLineDash(dash); c.strokeStyle = col; c.lineWidth = lw * d; c.lineJoin = "round"; c.beginPath(); pts.forEach(p => c.lineTo(X(p.time), Y(p.level))); c.stroke(); c.setLineDash([]); };
+  if (s.forecast.length) path([last, ...s.forecast], [6 * d, 5 * d], C.bone, 2);
+  path(s.points, [], C.brass, 3);
+  for (const p of s.points) { c.beginPath(); c.arc(X(p.time), Y(p.level), (p === last ? 5.5 : 3.2) * d, 0, 7); c.fillStyle = C.brass; c.fill(); }
+}
+function drawEnergy(s) {
+  const n = s.points.length, first = s.points[0], last = s.points[n - 1], lim = s.limits.level;
+  const put = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };
+  put("level", n ? String(Math.round(last.level)) : "–");
+  $("level").classList.toggle("low", n > 0 && last.level < lim);
+  const diff = n > 1 ? Math.round(last.level) - Math.round(first.level) : 0;
+  put("delta", n > 1 ? `${diff > 0 ? "+" : diff < 0 ? "−" : ""}${Math.abs(diff)} sinds je start` : "");
+  const prev = s.points[n - 2];
+  put("verdict", !n ? "Nog geen nulmeting."
+    : last.exercise && prev && prev.breath_rpm != null && last.breath_rpm != null
+      ? `Na je oefening: ademhaling van ${Math.round(prev.breath_rpm)} naar ${Math.round(last.breath_rpm)} per minuut.` : n === 1 ? "Dit is je startpunt van vandaag."
+    : diff <= -10 ? (diff <= -25 ? "Je bent veel moeier dan bij je start." : "Je bent moeier dan bij je start.")
+      + (last.breath_rpm != null && first.breath_rpm != null && last.breath_rpm - first.breath_rpm <= -1.75 ? " Je ademt ook trager." : "")
+    : diff >= 10 ? "Je bent frisser dan bij je start." : "Ongeveer even fris als bij je start.");
+  const cross = s.forecast.find(p => p.level < lim);
+  put("outlook", !n ? "" : !s.forecast.length ? (n === 1 ? "Na de volgende meting zie je je verwachting." : "")
+    : last.level < lim ? "Verwacht: zonder rust blijf je onder je grens."
+    : cross ? `Verwacht: rond ${cross.time.slice(11)} zak je onder je grens.` : "Verwacht: je blijft vandaag boven je grens.");
+  put("nexttext", s.measuring ? (s.waiting ? "Wacht op sensoren" : "Meting loopt, zit stil")
+    : s.next_check ? `Volgende meting ${s.next_check.slice(11)}` : n ? "" : "Daarna elk half uur");
+  $("nexttext").classList.toggle("on", s.measuring);
+  $("check").hidden = !n || s.demo || s.measuring;
+  drawCurve(s);
+}
+
+makeGauge("g-fatigue", 65, true);
+const num = v => v == null ? "–" : (Math.round(v * 10) / 10).toLocaleString("nl-BE");
+function show(s) {
+  const firstTime = !latest; latest = s;
+  // Opened from the corner panel: #ademoefening for the suggested one, #oefening=box for a chosen one.
+  if (firstTime && location.hash.startsWith("#ademoefening")) openPacer();
+  if (firstTime && location.hash.startsWith("#oefening=")) {
+    const want = decodeURIComponent(location.hash.slice("#oefening=".length));
+    openPacer(EXERCISES[want] ? want : undefined);
+  }
+  const label = s.points.length ? `Start: ${EXERCISES[s.suggest.id].name}` : "Start ademoefening";
+  if ($("start").textContent !== label) $("start").textContent = label;
+  $("demo").hidden = !s.demo && !s.fake;
+  $("speed").hidden = s.speed === 1; $("speed").textContent = `Tijd ${s.speed}× versneld`;
+  drawEnergy(s);
+  for (const k of ["camera", "sonar"]) {
+    const live = s[k] && !s.demo;
+    $(k).classList.toggle("live", live);
+    $(k).textContent = (!s.demo && s.notes[k]) || (k === "camera" ? "Camera " : "Sonar ") + (live ? "live" : "geen signaal");
+  }
+  $("clock").textContent = s.now.slice(11);
+  setGauge("g-fatigue", s.fatigue, s.limits.fatigue, true);
+  $("e-ms").textContent = s.blink_ms == null ? "–" : Math.round(s.blink_ms);
+  $("e-closed").textContent = num(s.perclos);
+  $("e-rate").textContent = s.blinks_min == null ? "–" : Math.round(s.blinks_min);
+  $("rpm").textContent = $("rpm2").textContent = s.breath_rpm == null ? "–" : Math.round(s.breath_rpm);
+  $("base").textContent = num(s.baseline_rpm);
+  updateScale(s.breath_wave);
+  drawWave($("wave"), s.breath_wave);
+  if (!$("pacer").hidden) drawWave($("wave2"), s.breath_wave);
+  drawAgenda(s);
+  $("foot").classList.toggle("on", s.replanned || !s.points.length);
+  const text = s.replanned ? s.message
+    : s.points.length ? "Je zit binnen je grenzen. Je agenda blijft zoals ze is."
+    : "Begin met de ademoefening. Dat is je nulmeting, daarna meten we elk half uur.";
+  if ($("message").textContent !== text) $("message").textContent = text;
+}
+async function poll() {
+  try { show(await (await fetch("/state")).json()); }
+  catch { $("message").textContent = "Geen verbinding met de server. Start server.py opnieuw."; $("foot").classList.remove("on"); }
+  setTimeout(poll, 120);
+}
+poll();
+const post = (path, body = {}) => fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
+/* ---------- breathing exercise: redrawn from Anas's pacer_window.py and pacer_demo.py ---------- */
+const TAIL = 3;
+// A step is [text, seconds, size at the end of the step]. Every exercise ends with free breathing: that part is measured.
+const inOut = pace => [["Adem in", 24 / pace, 1], ["Adem uit", 36 / pace, 0]];       // 40 % in, 60 % out, like Anas's original
+const FREE = 60;         // Anas's eye value needs a full minute
+const EXERCISES = {
+  nulmeting:  { name: "Nulmeting", info: "1,5 minuut", settle: 5, gap: 2, blocks: [[inOut(10), 24], [null, FREE]] },
+  volledig:   { name: "Volledige reeks", info: "4 minuten, steeds trager", settle: 10, gap: 4, blocks: [[inOut(15), 45], [inOut(10), 45], [inOut(7.5), 45], [null, FREE]] },
+  box:        { name: "Vierkant", info: "Focus: 4 in, 4 vast, 4 uit, 4 vast", settle: 5, gap: 2,
+                blocks: [[[["Adem in", 4, 1], ["Hou vast", 4, 1], ["Adem uit", 4, 0], ["Hou vast", 4, 0]], 64], [null, FREE]] },
+  ritme:      { name: "Rustig ritme", info: "Herstel: 4 in, 6 uit", settle: 5, gap: 2,
+                blocks: [[[["Adem in", 4, 1], ["Adem uit", 6, 0]], 60], [null, FREE]] },
+  uitademing: { name: "Lang uitademen", info: "Vertragen: 4 in, 8 uit", settle: 5, gap: 2,
+                blocks: [[[["Adem in", 4, 1], ["Adem uit", 8, 0]], 60], [null, FREE]] },
+  zucht:      { name: "Dubbele zucht", info: "Loslaten: 2 keer in, lang uit", settle: 5, gap: 2,
+                blocks: [[[["Adem in", 2, .75], ["Nog iets in", 1, 1], ["Adem uit", 6, 0]], 63], [null, FREE]] },
+};
+let plan, t0, raf, asked, latest;
+function schedule(id) {
+  const m = EXERCISES[id]; let t = m.settle;
+  const list = m.blocks.map(([steps, len]) => {
+    const period = steps && steps.reduce((n, s) => n + s[1], 0);
+    const inhale = steps && steps.filter(s => s[0] !== "Adem uit" && s[0] !== "Hou vast").reduce((n, s) => n + s[1], 0) / period;
+    const b = { steps, period, inhale, pace: steps && 60 / period, from: t, to: t + len }; t += len + m.gap; return b;
+  });
+  return { id, list, total: t - m.gap + TAIL };
+}
+const ease = x => .5 - .5 * Math.cos(Math.PI * Math.min(Math.max(x, 0), 1));
+function pacerState(t) {
+  const s = { size: .3, head: "Kom tot rust", small: "", stage: null, pace: null, phase: null, inhale: false };
+  if (t < plan.list[0].from) return { ...s, small: `Zit dicht bij het scherm, start over ${Math.ceil(plan.list[0].from - t)}` };
+  for (const [i, b] of plan.list.entries()) {
+    if (t < b.from) return { ...s, size: 0, head: b.steps ? "Nieuw ritme" : "Laat los", small: b.steps ? "Volg de cirkel" : "Straks adem je vrij" };
+    if (t < b.to) {
+      if (!b.steps) return { ...s, size: .5, head: "Adem vrij", small: "Je hoeft niets te volgen", stage: i };
+      let at = (t - b.from) % b.period; const phase = at / b.period;
+      let k = 0; while (k < b.steps.length - 1 && at >= b.steps[k][1]) at -= b.steps[k++][1];
+      const [head, secs, to] = b.steps[k], before = b.steps[(k || b.steps.length) - 1][2];
+      return { size: before + (to - before) * ease(at / secs), head, small: "Volg de cirkel", stage: i, pace: b.pace,
+        phase, lit: b.inhale, inhale: head !== "Adem uit" };
+    }
+  }
+  return { ...s, head: "Klaar", small: "Goed gedaan" };
+}
+function drawPacer(t) {
+  const [c, s, , ] = fit(document.querySelector(".dial")), st = pacerState(t), u = Math.max(1, s / 640);
+  const cx = s / 2, cy = s * .525, TAU = 2 * Math.PI, top = -Math.PI / 2;
+  const ring = (r, w, col, a = 0, b = TAU) => { c.beginPath(); c.arc(cx, cy, r * s, top + a, top + b); c.lineWidth = w * u; c.strokeStyle = col; c.stroke(); };
+  const disc = (x, y, r, col) => { c.beginPath(); c.arc(x, y, r * s, 0, TAU); c.fillStyle = col; c.fill(); };
+  const line = (x0, y0, x1, y1, w, col) => { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.lineWidth = w * u; c.strokeStyle = col; c.stroke(); };
+  const ticks = (n, r0, r1, w, col) => { for (let i = 0; i < n; i++) { const a = TAU * i / n, x = Math.sin(a), y = -Math.cos(a); line(cx + x * r0 * s, cy + y * r0 * s, cx + x * r1 * s, cy + y * r1 * s, w, col); } };
+  const text = (str, x, y, size, col, weight, align = "center") => {
+    c.font = `${weight} ${size * s}px Bahnschrift, "DIN Condensed", "Arial Narrow", sans-serif`;
+    c.fontStretch = "condensed"; c.letterSpacing = `${size * s * .16}px`;
+    c.fillStyle = col; c.textAlign = align; c.textBaseline = "middle"; c.fillText(str.toUpperCase(), x * s, y * s);
+  };
+  c.fillStyle = C.bg; c.fillRect(0, 0, s, s);
+  disc(cx, cy, .282, C.face);
+  c.setLineDash([5 * u, 5 * u]); ring(.085, 1, C.gunmetal); ring(.252, 1, C.gunmetal); c.setLineDash([]);
+  ring(.282, 1.6, C.steel); ticks(60, .294, .308, 1.2, C.gunmetal); ticks(12, .294, .32, 1.8, C.steel);
+  ring(.346, 1, C.gunmetal);
+  const paced = st.phase != null;
+  if (paced) ring(.346, 2.6, C.brass, 0, st.lit * TAU);
+  ticks(1, .332, .36, 2.2, C.brass);
+  const r = .085 + .167 * st.size;
+  ring(r + .016, 1, C["brass-dim"]); disc(cx, cy, r, C.ember);
+  ring(r, 3.2, st.inhale || !paced ? C.brass : C["brass-dim"]); ring(r * .62, 1, C["brass-dim"]);
+  disc(cx, cy, .0065, C.brass);
+  if (paced) { const a = TAU * st.phase; disc(cx + .346 * s * Math.sin(a), cy - .346 * s * Math.cos(a), .0105, C.brass); }
+  text(st.head, .5, .079, .046, C.bone, 600);
+  line(.468 * s, .1215 * s, .532 * s, .1215 * s, 2, C.brass);
+  text(st.small, .5, .15, .0195, C.muted, 350);
+  text("Ademoefening", .045, .047, .0175, C.muted, 350, "left");
+  text("Esc stopt", .955, .047, .0175, C.muted, 350, "right");
+  line(.1 * s, .893 * s, .9 * s, .893 * s, 1, C.gunmetal);
+  const left = Math.max(0, Math.ceil(plan.total - t));
+  [["Ritme", st.pace ? `${num(st.pace)} / min` : st.stage != null ? "Vrij" : "–"],
+   ["Fase", st.stage == null ? "–" : `${st.stage + 1} / ${plan.list.length}`],
+   ["Resterend", `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`]].forEach(([k, v], i) => {
+    const x = [.2333, .5, .7667][i];
+    text(k, x, .92, .0165, C.muted, 350); text(v, x, .951, .03, C.bone, 600);
+  });
+}
+function frame() {
+  const t = (performance.now() - t0) / 1000;
+  if (t >= plan.total) return closePacer(true);
+  if (!asked && plan.list.some(b => !b.steps && t >= b.from && t < b.to)) { asked = true; post("/check", { exercise: true }); }
+  drawPacer(t); raf = requestAnimationFrame(frame);
+}
+// Karolinska Sleepiness Scale. Asked once, before anything is measured: a rating given after a
+// value has been shown tells you nothing, and asking every half hour anchors the person on the last answer.
+const KSS = ["Extreem alert", "Zeer alert", "Alert", "Vrij alert", "Niet alert, niet slaperig",
+             "Enige tekenen van slaperigheid", "Slaperig, geen moeite om wakker te blijven",
+             "Slaperig, enige moeite om wakker te blijven", "Zeer slaperig, vecht tegen de slaap"];
+$("kss").innerHTML = KSS.map((t, i) => `<li><b>${i + 1}</b>${t}</li>`).join("");
+let afterRating = null;
+function openRating(then) { afterRating = then; $("rating").hidden = false; }
+function answerRating(n) {
+  $("rating").hidden = true;
+  post("/rating", { kss: n });
+  const then = afterRating; afterRating = null;
+  if (then) then();
+}
+function openPacer(id) {
+  if (!latest) return;
+  // The first exercise is the start measurement, so the rating comes before it.
+  if (latest.needs_rating && !latest.points.length && afterRating === null && $("rating").hidden) {
+    return openRating(() => openPacer(id));
+  }
+  id = id || latest.suggest.id;
+  const ids = latest.points.length ? ["box", "ritme", "uitademing", "zucht", "volledig"] : ["nulmeting", "volledig"];
+  $("why").textContent = latest.suggest.why;
+  $("list").innerHTML = ids.map(k => `<button data-id="${k}" aria-pressed="${k === id}">${k === latest.suggest.id ? "<em>aanbevolen</em>" : ""}${EXERCISES[k].name}<small>${EXERCISES[k].info}</small></button>`).join("");
+  post("/exercise", { on: true });
+  cancelAnimationFrame(raf);
+  if (asked) post("/cancel");
+  plan = schedule(id); asked = false; t0 = performance.now(); $("pacer").hidden = false;
+  frame();
+}
+function closePacer(done) {
+  if (asked && done !== true) post("/cancel");     // stopped early: no half start measurement
+  post("/exercise", { on: false });
+  asked = false; cancelAnimationFrame(raf); $("pacer").hidden = true; $("start").focus({ focusVisible: false }); }
+$("start").onclick = () => openPacer();
+$("check").onclick = () => { post("/check"); $("check").blur(); };
+$("list").onclick = e => { const b = e.target.closest("button"); if (b) openPacer(b.dataset.id); };
+
+
+addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  const k = e.key.toLowerCase();
+  if (!$("rating").hidden) {                 // nothing else while the rating is on screen
+    if (k >= "1" && k <= "9") answerRating(Number(k));
+    else if (k === "escape") { $("rating").hidden = true; afterRating = null; }
+    return;
+  }
+  if (k === "escape" && !$("pacer").hidden) closePacer();
+  else if (k === "d") post("/simulate");
+  else if (k === "r") post("/reset");
+  else if (k === "m" && !$("check").hidden && $("pacer").hidden) post("/check");
+  else if (k === "a" && $("pacer").hidden) openPacer();
+});
+</script>
+</body>
+</html>

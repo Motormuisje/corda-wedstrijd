@@ -1,0 +1,201 @@
+{
+  "utc": "2026-12-12T13:25:44.092124+00:00",
+  "kind": "guided_breathing",
+  "label": "EMPTY CHAIR control, quiet room (second location), nobody following the pacer",
+  "person": "",
+  "duration_s": 205,
+  "output_peak_dbfs_per_carrier": -46.020599913279625,
+  "speaker_volume": {
+    "before_percent": 38.0,
+    "was_muted": false,
+    "during_percent": 75.0
+  },
+  "audio_status": "",
+  "feature_rate_hz": 20,
+  "inhale_fraction": 0.4,
+  "tone_check_before": {
+    "ok": true,
+    "best_db": -66.61433674968342,
+    "threshold_db": -79.0,
+    "levels_db": {
+      "20000": -69.84865085991518,
+      "21000": -69.5090882023263,
+      "21500": -66.61433674968342
+    },
+    "state": "ok"
+  },
+  "carriers_hz": [
+    20000,
+    21000,
+    21500
+  ],
+  "carrier_levels_db": {
+    "20000": [
+      -95.13524001554549,
+      -74.88061764838757
+    ],
+    "21000": [
+      -79.90954091150829,
+      -78.39616817207691
+    ],
+    "21500": [
+      -76.5314896303112,
+      -80.92932060605645
+    ]
+  },
+  "analysed_carrier_hz": 20000,
+  "tone_level_db": [
+    -95.13524001554549,
+    -74.88061764838757
+  ],
+  "tone_level_ok": true,
+  "tone_ok_threshold_db": -79.0,
+  "blocks": [
+    {
+      "kind": "paced",
+      "breaths_per_minute": 15.0,
+      "start_s": 10,
+      "end_s": 55,
+      "analysis_start_s": 15,
+      "analysis_end_s": 55,
+      "pitch_rates": {
+        "20000": {
+          "rate": 18.46153846153846,
+          "consistent": false
+        },
+        "21000": {
+          "rate": 11.538461538461538,
+          "consistent": false
+        },
+        "21500": {
+          "rate": 8.450704225352114,
+          "consistent": false
+        }
+      },
+      "two_pitch_rate": null,
+      "two_pitch_reading": false,
+      "estimated_breaths_per_minute": 18.46153846153846,
+      "features_agreeing": 1,
+      "reading_given": false,
+      "error_breaths_per_minute": 3.46153846153846,
+      "feature_lags_s": [
+        2.4,
+        1.9,
+        3.95,
+        3.25,
+        3.95
+      ]
+    },
+    {
+      "kind": "paced",
+      "breaths_per_minute": 10.0,
+      "start_s": 59,
+      "end_s": 104,
+      "analysis_start_s": 64,
+      "analysis_end_s": 104,
+      "pitch_rates": {
+        "20000": {
+          "rate": 31.578947368421055,
+          "consistent": false
+        },
+        "21000": {
+          "rate": 22.641509433962266,
+          "consistent": false
+        },
+        "21500": {
+          "rate": 30.0,
+          "consistent": false
+        }
+      },
+      "two_pitch_rate": null,
+      "two_pitch_reading": false,
+      "estimated_breaths_per_minute": 31.578947368421055,
+      "features_agreeing": 2,
+      "reading_given": false,
+      "error_breaths_per_minute": 21.578947368421055,
+      "feature_lags_s": [
+        1.9,
+        1.7,
+        null,
+        1.9,
+        null
+      ]
+    },
+    {
+      "kind": "paced",
+      "breaths_per_minute": 7.5,
+      "start_s": 108,
+      "end_s": 153,
+      "analysis_start_s": 113,
+      "analysis_end_s": 153,
+      "pitch_rates": {
+        "20000": {
+          "rate": 12.5,
+          "consistent": false
+        },
+        "21000": {
+          "rate": 12.903225806451612,
+          "consistent": false
+        },
+        "21500": {
+          "rate": 27.27272727272727,
+          "consistent": false
+        }
+      },
+      "two_pitch_rate": null,
+      "two_pitch_reading": false,
+      "estimated_breaths_per_minute": 12.5,
+      "features_agreeing": 1,
+      "reading_given": false,
+      "error_breaths_per_minute": 5.0,
+      "feature_lags_s": [
+        2.55,
+        1.85,
+        7.2,
+        4.8,
+        7.2
+      ]
+    },
+    {
+      "kind": "free",
+      "breaths_per_minute": null,
+      "start_s": 157,
+      "end_s": 202,
+      "analysis_start_s": 162,
+      "analysis_end_s": 202,
+      "pitch_rates": {
+        "20000": {
+          "rate": 31.578947368421055,
+          "consistent": false
+        },
+        "21000": {
+          "rate": 17.142857142857142,
+          "consistent": false
+        },
+        "21500": {
+          "rate": 17.647058823529413,
+          "consistent": false
+        }
+      },
+      "two_pitch_rate": null,
+      "two_pitch_reading": false,
+      "estimated_breaths_per_minute": 31.578947368421055,
+      "features_agreeing": 2,
+      "reading_given": false,
+      "error_breaths_per_minute": null,
+      "feature_lags_s": [
+        1.9,
+        8.0,
+        null,
+        1.85,
+        null
+      ]
+    }
+  ],
+  "notes": [
+    "Labels are the pace shown on screen, not a measurement of the breathing.",
+    "Pacer and audio clocks can differ by a few tenths of a second.",
+    "Paced breathing is more regular than natural breathing; the free block has no label.",
+    "No raw microphone audio is saved."
+  ]
+}

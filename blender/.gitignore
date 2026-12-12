@@ -1,0 +1,5 @@
+# Footage of people, and rendered films: never in the public repo
+live/
+render/
+*.blend1
+__pycache__/

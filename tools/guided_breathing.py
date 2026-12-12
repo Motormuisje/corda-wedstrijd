@@ -74,6 +74,70 @@ def earlier_free_rates(person):
     return rates
 
 
+def audio_device(name, direction):
+    import sounddevice as sd
+    devices, hosts = sd.query_devices(), sd.query_hostapis()
+    matches = [i for i, d in enumerate(devices) if d['name'] == name
+               and hosts[d['hostapi']]['name'] == 'Windows WASAPI'
+               and d['max_' + direction + '_channels'] >= 2]
+    if len(matches) != 1:
+        raise RuntimeError('Built-in audio device is not uniquely available: ' + name)
+    return matches[0]
+
+
+# Below this the tone is not reaching the microphone at all, rather than arriving weakly.
+# Real sessions landed at -66 to -77 dB; a pitch that is simply not played reads about -140 dB.
+TONE_ABSENT_DB = -95.0
+
+
+def preflight(seconds=6.0):
+    """Play the tones briefly and see whether they come back, before the exercise starts.
+
+    The tone level swings 10 to 20 dB with posture and screen angle, and headphones remove it
+    altogether, so a session can be worthless from the first second. This says so while it can
+    still be fixed, instead of after three and a half minutes.
+    """
+    import sounddevice as sd
+    total = int(round(seconds * FS))
+    wave = sum(LEVEL * np.sin(2 * np.pi * carrier * np.arange(total) / FS) for carrier in CARRIERS)
+    fade = int(0.1 * FS)
+    ramp = 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, fade))
+    wave[:fade] *= ramp
+    wave[-fade:] *= ramp[::-1]
+    try:
+        recording = sd.playrec(np.repeat(wave[:, None], 2, axis=1).astype(np.float32), samplerate=FS,
+                               channels=2, dtype='float32',
+                               device=(audio_device(MIC_NAME, 'input'), audio_device(SPEAKER_NAME, 'output')),
+                               latency='high', blocking=True)
+    except Exception as problem:
+        return {'ok': False, 'state': 'no device', 'best_db': None,
+                'message': f'The built-in speakers or microphone could not be opened ({problem}).\n'
+                           '  With headphones plugged in or a Bluetooth speaker connected, Windows renames the\n'
+                           '  built-in output and this check cannot find it. Disconnect them and try again.'}
+    finally:
+        sd.stop()
+    levels = {}
+    for carrier in CARRIERS:
+        _t, _iq, ts, smooth = extract_iq(recording, carrier)
+        on = (ts >= 1.0) & (ts < seconds - 1.0)
+        levels[carrier] = float(max((20 * np.log10(np.maximum(np.median(abs(smooth[on]), axis=0), 1e-12))).tolist()))
+    best = max(levels.values())
+    out = {'ok': bool(best >= TONE_OK_DB), 'best_db': best, 'threshold_db': TONE_OK_DB,
+           'levels_db': {str(c): levels[c] for c in CARRIERS}, 'state': 'ok'}
+    if best < TONE_ABSENT_DB:
+        out.update(state='absent', message=(
+            f'The tone is not coming back at all ({best:.0f} dB).\n'
+            '  The usual cause is headphones or a Bluetooth speaker: the tone then plays into them\n'
+            '  instead of into the room, so there is no echo off your chest to measure.\n'
+            '  Disconnect them, check the speakers are not muted, and try again.'))
+    elif not out['ok']:
+        out.update(state='weak', message=(
+            f'The tone comes back too weakly ({best:.0f} dB; it needs {TONE_OK_DB:.0f} dB).\n'
+            '  Sit closer and square to the screen, and try changing the screen angle a little.\n'
+            '  A small change of posture moves this by 10 to 20 dB.'))
+    return out
+
+
 def blinks_per_block(eyes, trace_start_s, blocks):
     """Which blinks fell in which block. Paced blocks are not natural behaviour, so they are kept apart."""
     found = []
@@ -222,6 +286,8 @@ def main():
                         help='With --eyes: self-rating 1 (extremely alert) to 9 (very sleepy). Asked on screen if not given.')
     parser.add_argument('--person', default='', help='Short name, to keep one person\'s sessions together.')
     parser.add_argument('--camera', type=int, default=0, help='Which webcam, if there are several.')
+    parser.add_argument('--skip-check', action='store_true',
+                        help='Skip the 6-second tone check that runs before the exercise.')
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--no-window', action='store_true', help='Only with --dry-run.')
     parser.add_argument('--speed', type=float, default=1.0, help='Only with --dry-run: play the window faster.')
@@ -236,7 +302,7 @@ def main():
     if args.eyes and paces[-1] is not None:
         parser.error('--eyes needs the session to end with a free block, e.g. --paces 15,10,7.5,free')
     blocks, total = make_schedule(paces, args.block_seconds, EYE_SECONDS if args.eyes else None)
-    kss, eye_trace = args.kss, None
+    kss, eye_trace, tone_check = args.kss, None, None
     eye_span = (blocks[0]['start_s'], float(total))      # the camera runs beside the whole exercise
 
     if args.dry_run:
@@ -267,6 +333,16 @@ def main():
                 raise RuntimeError('Built-in audio device is not uniquely available: ' + name)
             return matches[0]
 
+        if not args.skip_check:
+            print('Checking the tone first: 6 seconds. Sit where you will sit for the exercise.', flush=True)
+            with speaker_volume.hold(args.volume):
+                tone_check = preflight()
+            if not tone_check['ok']:
+                print('TONE CHECK FAILED. ' + tone_check['message'], flush=True)
+                print('  Nothing was recorded. Fix it and run again, or add --skip-check to go ahead anyway.')
+                return
+            print(f"Tone check passed: {tone_check['best_db']:.0f} dB, "
+                  f"{tone_check['best_db'] - TONE_OK_DB:.0f} dB above the minimum.", flush=True)
         pacer = PacerWindow(pacer_state, INHALE_FRACTION, blocks, total)   # drawn before any sound starts
         if args.eyes and kss is None:
             kss = pacer.ask_rating(KSS)                # asked before anything is measured
@@ -325,7 +401,8 @@ def main():
               'person': args.person,
               'duration_s': total, 'output_peak_dbfs_per_carrier': float(20 * np.log10(LEVEL)),
               'speaker_volume': held,
-              'audio_status': status, 'feature_rate_hz': 20, 'inhale_fraction': INHALE_FRACTION, **analysis,
+              'audio_status': status, 'feature_rate_hz': 20, 'inhale_fraction': INHALE_FRACTION,
+              'tone_check_before': tone_check, **analysis,
               'notes': ['Labels are the pace shown on screen, not a measurement of the breathing.',
                         'Pacer and audio clocks can differ by a few tenths of a second.',
                         'Paced breathing is more regular than natural breathing; the free block has no label.',

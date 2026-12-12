@@ -50,24 +50,45 @@ def eyes_in_frame(landmarker, frame_bgr):
     return eye_aspect_ratio(points[LEFT_EYE]), eye_aspect_ratio(points[RIGHT_EYE])
 
 
-def record(seconds, record_from=None, camera=0):
+def open_camera(index=0, exposure=None):
+    """Open the webcam and ask for the mode that can actually keep up.
+
+    Blink timing needs 20 pictures per second or better. Many webcams reach 30 only in MJPG and
+    fall to 10 or 15 in the default format whatever the light, so MJPG is requested first; a camera
+    that does not offer it simply ignores the request. Run tools/camera_check.py when it is slow:
+    it separates "wrong format" from "too dark".
+
+    exposure: fixed exposure from that check (for example -6), which keeps the rate up in a dim
+    room at the cost of a darker picture. None leaves the camera on automatic.
+    """
+    import cv2
+    cap = cv2.VideoCapture(index, cv2.CAP_DSHOW)
+    if not cap.isOpened():
+        cap.release()
+        cap = cv2.VideoCapture(index)
+    if not cap.isOpened():
+        cap.release()
+        raise RuntimeError(f'Camera {index} could not be opened. Is another program using it?')
+    cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*'MJPG'))   # before the size: it changes the mode
+    cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
+    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+    cap.set(cv2.CAP_PROP_FPS, 30)
+    if exposure is not None:
+        cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 0.25)                  # 0.25 = manual on most Windows drivers
+        cap.set(cv2.CAP_PROP_EXPOSURE, exposure)
+    return cap
+
+
+def record(seconds, record_from=None, camera=0, exposure=None):
     """Returns clock times and eye numbers per frame. record_from is a time.time() value, or None for 'now'."""
     import cv2
     landmarker = make_landmarker()
     to_clock = time.time() - time.perf_counter()               # perf_counter is the finer clock on Windows
     if record_from is not None:
         time.sleep(max(0.0, record_from - LEAD_S - time.time()))
-    cap = cv2.VideoCapture(camera, cv2.CAP_DSHOW)
-    if not cap.isOpened():
-        cap.release()
-        cap = cv2.VideoCapture(camera)
-    if not cap.isOpened():
-        raise RuntimeError(f'Camera {camera} could not be opened. Is another program using it?')
+    cap = open_camera(camera, exposure)
     times, left, right, failures = [], [], [], 0
     try:
-        cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
-        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
-        cap.set(cv2.CAP_PROP_FPS, 30)
         if record_from is None:
             record_from = time.time() + 3.0                    # let the exposure settle
         while failures < 60:
@@ -86,6 +107,8 @@ def record(seconds, record_from=None, camera=0):
             right.append(b)
             del frame                                          # the picture is gone; only two numbers remain
     finally:
+        if exposure is not None:
+            cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 0.75)              # back to automatic for other programs
         cap.release()
     if failures >= 60:
         raise RuntimeError('The camera stopped delivering pictures.')
@@ -111,6 +134,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--seconds', type=float, default=60.0)
     parser.add_argument('--camera', type=int, default=0)
+    parser.add_argument('--exposure', type=float, default=None,
+                        help='Fixed exposure, e.g. -6, when camera_check.py recommends it. Default: automatic.')
     parser.add_argument('--kss', type=int, choices=range(1, 10), default=None,
                         help='Self-rating, 1 (extremely alert) to 9 (very sleepy). Asked if not given.')
     parser.add_argument('--person', default='', help='Short name, to keep one person\'s sessions together.')
@@ -123,7 +148,7 @@ def main():
 
     if args.child:
         try:
-            times, left, right = record(args.seconds, args.record_from, args.camera)
+            times, left, right = record(args.seconds, args.record_from, args.camera, args.exposure)
             np.savez_compressed(args.out, clock_s=times, ear_left=left, ear_right=right, error='')
         except Exception as problem:                           # the breathing session must still finish
             np.savez_compressed(args.out, clock_s=np.array([]), ear_left=np.array([]), ear_right=np.array([]),
@@ -139,7 +164,7 @@ def main():
     kss = args.kss if args.kss is not None else ask_kss()      # asked before any result exists
     print(f'CAMERA SWITCHING ON for about {args.seconds + 5:.0f} seconds. Look at the screen as you normally would.',
           flush=True)
-    times, left, right = record(args.seconds, None, args.camera)
+    times, left, right = record(args.seconds, None, args.camera, args.exposure)
     print('CAMERA OFF. No pictures were kept.', flush=True)
     t = times - times[0] if len(times) else times
     result = analyse_eyes(t, both_eyes(left, right))

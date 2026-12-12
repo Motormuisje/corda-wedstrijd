@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OME</title>
+<style>
+:root {
+  --bg: #0e0d0b; --face: #14120f; --bone: #e9e1cd; --muted: #857e6d;
+  --brass: #daa64e; --brass-dim: #967034; --ember: #e5703a; --steel: #686154; --gunmetal: #3c3830;
+  /* Everything is sized from this, so the panel is right whatever width the window turns out to be.
+     A browser window asked for 380 can end up laying out at 250 CSS pixels on a scaled screen. */
+  --u: clamp(9px, 3.7vw, 15px);
+  color-scheme: dark;        /* scrollbars and controls follow the panel, not the system's light theme */
+  scrollbar-width: thin; scrollbar-color: var(--gunmetal) var(--bg);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg); color: var(--bone); display: flex; flex-direction: column;
+  font-family: Bahnschrift, "DIN Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
+  font-stretch: 75%; font-size: var(--u); font-weight: 350; user-select: none; overflow: hidden;
+}
+.label { color: var(--muted); letter-spacing: .13em; text-transform: uppercase;
+  font-size: calc(var(--u) * .74); }
+.value { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+header { display: flex; align-items: center; gap: calc(var(--u) * .55);
+  padding: calc(var(--u) * .6) calc(var(--u) * .8) calc(var(--u) * .45);
+  border-top: 2px solid var(--brass); }
+header img { height: calc(var(--u) * 1.9); width: auto; display: block; margin-right: auto;
+  max-width: 60%; object-fit: contain; }
+.dot { width: calc(var(--u) * .46); height: calc(var(--u) * .46); border-radius: 50%;
+  background: var(--gunmetal); display: inline-block; flex: none; }
+.dot.on { background: var(--brass); }
+#clock { font-variant-numeric: tabular-nums; font-size: calc(var(--u) * .8); }
+#flags { display: flex; gap: calc(var(--u) * .4); padding: 0 calc(var(--u) * .8) calc(var(--u) * .4);
+  flex-wrap: wrap; }
+/* Only a real warning shouts. A quiet note that a sponsor is switched off should not look alarming. */
+#flags span { font-size: calc(var(--u) * .68); letter-spacing: .1em; text-transform: uppercase;
+  color: var(--muted); border: 1px solid var(--gunmetal); padding: 0 calc(var(--u) * .4); }
+#flags span.warn { color: var(--bg); background: var(--ember); border-color: var(--ember); }
+
+nav { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--gunmetal); }
+nav button { font: inherit; font-weight: 600; letter-spacing: .13em; text-transform: uppercase;
+  font-size: calc(var(--u) * .82); background: transparent; color: var(--muted); border: 0;
+  border-bottom: 2px solid transparent; padding: calc(var(--u) * .6) 0; cursor: pointer; }
+nav button[aria-selected=true] { color: var(--brass); border-bottom-color: var(--brass); }
+
+main { flex: 1; overflow-y: auto; overflow-x: hidden; padding: calc(var(--u) * .8); }
+main::-webkit-scrollbar { width: 6px; }
+main::-webkit-scrollbar-track { background: var(--bg); }
+main::-webkit-scrollbar-thumb { background: var(--gunmetal); }
+section[hidden] { display: none; }
+
+/* The energy bar is the logo's battery: its block is the charge. */
+#battery { width: 100%; height: calc(var(--u) * 4.1); display: block; }
+#charge { transition: width .6s ease, fill .6s ease; }
+#charge.low { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1 } 50% { opacity: .45 } }
+.readout { display: flex; align-items: baseline; gap: calc(var(--u) * .5);
+  margin-top: calc(var(--u) * .4); flex-wrap: wrap; }
+.readout .value { font-size: calc(var(--u) * 2.7); line-height: 1; }
+.readout .unit { color: var(--muted); font-size: calc(var(--u) * .8); }
+#band { margin-left: auto; color: var(--brass); font-size: calc(var(--u) * .8);
+  letter-spacing: .1em; text-transform: uppercase; }
+#delta { color: var(--muted); font-size: calc(var(--u) * .8); }
+
+.rule { height: 1px; background: var(--gunmetal); margin: calc(var(--u) * .72) 0; }
+.row { display: flex; justify-content: space-between; align-items: baseline;
+  gap: calc(var(--u) * .6); padding: calc(var(--u) * .2) 0; }
+.row .value { font-size: calc(var(--u) * 1.15); }
+canvas { width: 100%; display: block; }
+.note { color: var(--muted); font-size: calc(var(--u) * .8); line-height: 1.35;
+  margin: calc(var(--u) * .4) 0 0; }
+button.act { font: inherit; font-weight: 600; letter-spacing: .08em; font-size: calc(var(--u) * .88);
+  width: 100%; color: var(--bone); background: transparent; border: 1.5px solid var(--steel);
+  padding: calc(var(--u) * .6); cursor: pointer; }
+button.act:hover { border-color: var(--brass); }
+button.act.primary { background: var(--brass); border-color: var(--brass); color: var(--bg); }
+button.act[disabled] { opacity: .4; cursor: default; }
+:focus-visible { outline: 2px solid var(--bone); outline-offset: 2px; }
+
+#why { font-size: calc(var(--u) * .88); line-height: 1.35; color: var(--bone);
+  margin: 0 0 calc(var(--u) * .5); }
+#exercises { display: grid; gap: calc(var(--u) * .33); margin-bottom: calc(var(--u) * .25); }
+#exercises button { font: inherit; font-size: calc(var(--u) * .84); text-align: left; color: var(--bone);
+  background: transparent; border: 1.5px solid var(--gunmetal);
+  padding: calc(var(--u) * .45) calc(var(--u) * .6); cursor: pointer; }
+#exercises button:hover { border-color: var(--brass); }
+#exercises button.pick { border-color: var(--brass); }
+#exercises small { display: block; color: var(--muted); font-size: calc(var(--u) * .74); margin-top: 2px; }
+#exercises em { float: right; font-style: normal; color: var(--brass); font-size: calc(var(--u) * .74); }
+
+ol#tasks { list-style: none; margin: 0; padding: 0; }
+ol#tasks li { display: flex; gap: calc(var(--u) * .55); align-items: baseline;
+  padding: calc(var(--u) * .33) 0; border-bottom: 1px solid var(--face); }
+ol#tasks time { color: var(--muted); font-variant-numeric: tabular-nums;
+  font-size: calc(var(--u) * .78); flex: none; }
+ol#tasks .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+ol#tasks .tag { font-size: calc(var(--u) * .68); letter-spacing: .08em; text-transform: uppercase;
+  color: var(--brass); flex: none; }
+li.deep .t { font-weight: 600; }
+li.now { background: #1a1713; margin: 0 calc(var(--u) * -.4); padding-left: calc(var(--u) * .4);
+  padding-right: calc(var(--u) * .4); }
+#message { color: var(--brass); font-size: calc(var(--u) * .8); line-height: 1.35;
+  margin: 0 0 calc(var(--u) * .5); }
+
+#rating { position: fixed; inset: 0; background: var(--bg); z-index: 5;
+  padding: calc(var(--u) * .9); overflow-y: auto; }
+#rating h2 { font-size: var(--u); font-weight: 600; letter-spacing: .13em; text-transform: uppercase;
+  margin: calc(var(--u) * .4) 0 calc(var(--u) * .65); }
+#rating ol { list-style: none; margin: 0; padding: 0; }
+#rating li { display: flex; gap: calc(var(--u) * .6); align-items: baseline;
+  padding: calc(var(--u) * .26) 0; font-size: calc(var(--u) * .88); cursor: pointer; }
+#rating li:hover b { color: var(--bone); }
+#rating b { color: var(--brass); font-weight: 600; min-width: 1.1em; font-size: calc(var(--u) * 1.06); }
+</style>
+</head>
+<body>
+
+<header>
+  <img src="/logo.png" alt="OME">
+  <span class="dot" id="d-camera" title="Camera"></span>
+  <span class="dot" id="d-sonar" title="Sonar"></span>
+  <span class="label" id="clock"></span>
+</header>
+<div id="flags"></div>
+
+<nav>
+  <button id="tab-adem" aria-selected="true">Adem</button>
+  <button id="tab-agenda" aria-selected="false">Agenda</button>
+</nav>
+
+<main>
+  <section id="s-adem">
+    <!-- The battery from the logo, filling with the measured level. -->
+    <svg id="battery" viewBox="0 0 220 62" preserveAspectRatio="none" aria-hidden="true">
+      <rect x="2" y="2" width="206" height="58" rx="9" fill="none" stroke="#e9e1cd" stroke-width="3.5"/>
+      <rect x="212" y="21" width="7" height="20" rx="2.5" fill="#e9e1cd"/>
+      <rect id="charge" x="9" y="9" width="0" height="44" rx="5" fill="#daa64e"/>
+    </svg>
+    <div class="readout">
+      <span class="value" id="level">–</span><span class="unit">/ 100</span>
+      <span id="delta"></span><span id="band"></span>
+    </div>
+    <p class="note" id="status"></p>
+    <div class="rule"></div>
+    <div class="row"><span class="label">Ademhaling</span><span><span class="value" id="rpm">–</span>
+      <span class="unit label">/ min</span></span></div>
+    <canvas id="wave" width="640" height="112" style="height:56px"></canvas>
+    <div class="row"><span class="label">Bij je start</span><span class="value" id="base">–</span></div>
+    <div class="rule"></div>
+    <div class="row"><span class="label">Knipperduur</span><span><span class="value" id="e-ms">–</span>
+      <span class="unit label">ms</span></span></div>
+    <div class="row"><span class="label">Ogen dicht</span><span><span class="value" id="e-closed">–</span>
+      <span class="unit label">%</span></span></div>
+    <div class="row"><span class="label">Knipperen</span><span><span class="value" id="e-rate">–</span>
+      <span class="unit label">/ min</span></span></div>
+    <div class="rule"></div>
+    <button class="act" id="check">Meet nu</button>
+  </section>
+
+  <section id="s-agenda" hidden>
+    <p id="message"></p>
+    <div class="label">Voorgestelde oefening</div>
+    <p id="why">–</p>
+    <div id="exercises"></div>
+    <div class="rule"></div>
+    <div class="label">Verwacht verloop vandaag</div>
+    <canvas id="curve" width="640" height="130" style="height:65px"></canvas>
+    <div class="rule"></div>
+    <div class="label" id="dayname">Vandaag</div>
+    <ol id="tasks"></ol>
+    <p class="note" id="memory"></p>
+  </section>
+</main>
+
+<div id="rating" hidden>
+  <span class="label">Voor we beginnen</span>
+  <h2>Hoe voel je je nu?</h2>
+  <ol id="kss"></ol>
+  <p class="note">Druk op een cijfer, of klik. Eén keer per sessie, vóór er iets gemeten is.</p>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const post = (path, body = {}) => fetch(path, { method: "POST",
+  headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+const num = v => v == null ? "–" : (Math.round(v * 10) / 10).toString().replace(".", ",");
+const BRASS = "#daa64e", EMBER = "#e5703a";
+
+// Karolinska Sleepiness Scale, asked once before anything is measured.
+const KSS = ["Extreem alert", "Zeer alert", "Alert", "Vrij alert", "Niet alert, niet slaperig",
+             "Enige tekenen van slaperigheid", "Slaperig, geen moeite om wakker te blijven",
+             "Slaperig, enige moeite om wakker te blijven", "Zeer slaperig, vecht tegen de slaap"];
+$("kss").innerHTML = KSS.map((t, i) => `<li data-n="${i + 1}"><b>${i + 1}</b>${t}</li>`).join("");
+$("kss").onclick = e => { const li = e.target.closest("li"); if (li) answerRating(Number(li.dataset.n)); };
+function answerRating(n) { $("rating").hidden = true; post("/rating", { kss: n }); }
+
+// Same names and order as the full view; it runs the exercise itself.
+const EXERCISES = {
+  nulmeting:  ["Nulmeting", "1,5 minuut"],
+  volledig:   ["Volledige reeks", "4 minuten, steeds trager"],
+  box:        ["Vierkant", "Focus: 4 in, 4 vast, 4 uit, 4 vast"],
+  ritme:      ["Rustig ritme", "Herstel: 4 in, 6 uit"],
+  uitademing: ["Lang uitademen", "Vertragen: 4 in, 8 uit"],
+  zucht:      ["Dubbele zucht", "Loslaten: 2 keer in, lang uit"],
+};
+function openExercise(id) { window.open("/#oefening=" + id, "oefening"); }
+
+let tab = "adem";
+function showTab(which) {
+  tab = which;
+  for (const k of ["adem", "agenda"]) {
+    $("tab-" + k).setAttribute("aria-selected", String(k === which));
+    $("s-" + k).hidden = k !== which;
+  }
+}
+$("tab-adem").onclick = () => showTab("adem");
+$("tab-agenda").onclick = () => showTab("agenda");
+$("check").onclick = () => post("/check");
+$("exercises").onclick = e => { const b = e.target.closest("button"); if (b) openExercise(b.dataset.id); };
+
+function line(canvas, values, colour, fullScale) {
+  const g = canvas.getContext("2d"), w = canvas.width, h = canvas.height;
+  g.clearRect(0, 0, w, h);
+  g.strokeStyle = "#3c3830"; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
+  if (!values || values.length < 2) return;
+  g.strokeStyle = colour; g.lineWidth = 2.5; g.beginPath();
+  values.forEach((v, i) => {
+    const x = i / (values.length - 1) * w;
+    const y = h / 2 - Math.max(-1, Math.min(1, v / fullScale)) * (h / 2 - 4);
+    i ? g.lineTo(x, y) : g.moveTo(x, y);
+  });
+  g.stroke();
+}
+
+function drawCurve(points) {
+  const c = $("curve"), g = c.getContext("2d"), w = c.width, h = c.height;
+  g.clearRect(0, 0, w, h);
+  if (!points.length) {
+    g.fillStyle = "#857e6d"; g.font = "600 20px Bahnschrift";
+    g.fillText("Nog geen meting om op verder te gaan", 8, h / 2 + 7);
+    return;
+  }
+  const pad = 10;
+  g.strokeStyle = "#3c3830"; g.lineWidth = 1;
+  [0, 50, 100].forEach(v => {
+    const y = h - pad - (v / 100) * (h - 2 * pad);
+    g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke();
+  });
+  g.strokeStyle = BRASS; g.lineWidth = 2.5; g.beginPath();
+  points.forEach((p, i) => {
+    const x = i / Math.max(1, points.length - 1) * w;
+    const y = h - pad - (Math.max(0, Math.min(100, p.level)) / 100) * (h - 2 * pad);
+    i ? g.lineTo(x, y) : g.moveTo(x, y);
+  });
+  g.stroke();
+  g.fillStyle = "#857e6d"; g.font = "600 17px Bahnschrift";
+  g.fillText(points[0].time.slice(11), 2, h - 1);
+  const last = points[points.length - 1].time.slice(11);
+  g.fillText(last, w - g.measureText(last).width - 2, h - 1);
+}
+
+function show(s) {
+  $("rating").hidden = !s.needs_rating;
+  $("clock").textContent = s.now ? s.now.slice(11) : "";
+  $("d-camera").classList.toggle("on", !!s.camera && !s.demo);
+  $("d-sonar").classList.toggle("on", !!s.sonar && !s.demo);
+
+  const flags = [];
+  if (s.demo || s.fake) flags.push(["Demodata", true]);
+  if (s.speed !== 1) flags.push([`Tijd ${s.speed}× versneld`, false]);
+  if (s.coere && s.coere !== "on") flags.push(["Coere uit", false]);
+  $("flags").innerHTML = flags.map(([t, warn]) => `<span class="${warn ? "warn" : ""}">${t}</span>`).join("");
+
+  // The level is the last real measurement; the battery is the logo's block, filling with it.
+  const measured = s.points.filter(p => p.level != null);
+  const last = measured.length ? measured[measured.length - 1] : null;
+  const level = last ? last.level : null;
+  $("level").textContent = level == null ? "–" : Math.round(level);
+  $("band").textContent = level == null ? "" : level >= 67 ? "Energiek" : level >= 34 ? "Er tussenin" : "Vermoeid";
+  const charge = $("charge");
+  charge.setAttribute("width", String(level == null ? 0 : (level / 100) * 190));
+  charge.setAttribute("fill", level != null && level < 34 ? EMBER : BRASS);
+  charge.classList.toggle("low", level != null && level < 34);
+
+  const start = measured.length ? measured[0].level : null;
+  $("delta").textContent = (last && start != null && measured.length > 1)
+    ? `${level - start >= 0 ? "+" : "−"}${Math.abs(Math.round(level - start))} t.o.v. je start` : "";
+
+  const notes = [s.notes && s.notes.camera, s.notes && s.notes.sonar].filter(Boolean).join(" · ");
+  $("status").textContent = s.measuring ? (s.waiting ? "Meten: wachten op de sensors…" : "Meten…")
+    : notes || (last ? (s.next_check ? "Volgende meting om " + s.next_check.slice(11) : "")
+                     : "Nog geen meting. Start de nulmeting op het tabblad Agenda.");
+  $("check").disabled = !!s.measuring;
+
+  $("rpm").textContent = num(s.breath_rpm);
+  $("base").textContent = num(s.baseline_rpm);
+  $("e-ms").textContent = s.blink_ms == null ? "–" : Math.round(s.blink_ms);
+  $("e-closed").textContent = s.perclos == null ? "–" : num(s.perclos);
+  $("e-rate").textContent = s.blinks_min == null ? "–" : Math.round(s.blinks_min);
+  line($("wave"), s.breath_wave, BRASS, 1);
+
+  $("message").textContent = s.replanned ? s.message : "";
+  $("why").textContent = s.suggest ? s.suggest.why : "";
+  const ids = measured.length ? ["box", "ritme", "uitademing", "zucht", "volledig"] : ["nulmeting", "volledig"];
+  const pick = s.suggest ? s.suggest.id : null;
+  $("exercises").innerHTML = ids.map(k => {
+    const [name, info] = EXERCISES[k];
+    return `<button data-id="${k}" class="${k === pick ? "pick" : ""}">` +
+      `${k === pick ? "<em>aanbevolen</em>" : ""}${name}<small>${info}</small></button>`;
+  }).join("");
+
+  drawCurve([...measured.map(p => ({ time: p.time, level: p.level })), ...(s.forecast || [])]);
+
+  const today = (s.now || "").slice(0, 10);
+  const mine = s.agenda.filter(b => b.start.slice(0, 10) === today);
+  const now = s.now || "";
+  $("tasks").innerHTML = mine.map(b => {
+    const current = b.start <= now && now < b.end;
+    const tag = b.new ? "nieuw" : b.moved ? "verplaatst" : "";
+    return `<li class="${b.kind}${current ? " now" : ""}">` +
+      `<time>${b.start.slice(11)}–${b.end.slice(11)}</time>` +
+      `<span class="t"></span><span class="tag">${tag}</span></li>`;
+  }).join("");
+  // Titles are set as text, never as markup: they come from the task list, not from this page.
+  mine.forEach((b, i) => { $("tasks").children[i].querySelector(".t").textContent = b.title; });
+  const moved = s.agenda.filter(b => b.start.slice(0, 10) !== today).length;
+  $("dayname").textContent = moved ? `Vandaag  ·  ${moved} naar morgen` : "Vandaag";
+
+  const src = s.profile_source || { local: [], coere: [] };
+  const p = s.profile || {};
+  const bits = [];
+  if (p.peak_start) bits.push(`piek ${p.peak_start}–${p.peak_end}`);
+  if (p.dip_start) bits.push(`dip ${p.dip_start}–${p.dip_end}`);
+  $("memory").textContent = bits.length
+    ? (src.coere && src.coere.length ? "Coere + eigen metingen: " : "Uit je eigen metingen: ") + bits.join(", ")
+    : "Nog geen eigen patroon: standaardvorm.";
+}
+
+addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  const k = e.key.toLowerCase();
+  if (!$("rating").hidden) { if (k >= "1" && k <= "9") answerRating(Number(k)); return; }
+  if (k === "m") post("/check");
+  else if (k === "a") openExercise((window.__suggest) || "nulmeting");
+  else if (k === "tab") { showTab(tab === "adem" ? "agenda" : "adem"); e.preventDefault(); }
+});
+
+async function loop() {
+  let s = null;
+  try { s = await (await fetch("/state")).json(); } catch (e) { /* server restarting: keep the last view */ }
+  if (s) {
+    try {
+      window.__suggest = s.suggest ? s.suggest.id : "nulmeting";
+      show(s);
+    } catch (e) {
+      // A panel that quietly freezes is worse than one that admits it: say so on screen.
+      $("status").textContent = "Paneelfout: " + (e && e.message ? e.message : e);
+      $("status").style.color = "var(--ember)";
+    }
+  }
+  setTimeout(loop, 500);
+}
+loop();
+</script>
+</body>
+</html>

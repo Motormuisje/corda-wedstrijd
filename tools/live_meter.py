@@ -6,6 +6,11 @@ in the guided sessions (four of five signals must agree, tone strong enough).
 It shows a rate only then; otherwise it says so. Natural breathing was the
 weakest case in testing, so "no reading" is common and correct.
 
+It also GUESSES whether you are breathing in or out, from the way the echo turns
+(chest toward the laptop = shorter path). This is experimental: on the saved guided
+sessions it was right 67 % of the time in one room and 51 % in another, where 50 %
+is a coin flip. It stays silent unless a rate is confirmed and the turning is clear.
+
 Stores only low-rate carrier measurements and the readings, never raw audio.
 
   live_meter.py                         run until Esc (or 10 minutes)
@@ -38,6 +43,32 @@ WINDOW_S, FIRST_S = 40, 30      # analysis window; earliest moment a rate is sho
 SUSPECT_ABOVE = 25.0            # random noise tends to look like 25-30 breaths per minute
 CHART_LAP_S = 40                # one lap of the circular chart
 TRACE_FULL_SCALE = 0.25         # log-amplitude swing that fills the chart; fixed, never auto-scaled
+TURN_FIT_S, TURN_LOOK_S = 8, 1.0    # in/out guess: seconds used to find the still part of the echo, and to watch it turn
+FROZEN_S = 3.0                  # if the window stops refreshing this long, the tone is silenced
+TURN_CLEAR = 0.3                # radians; weaker turning than this is shown as "not sure"
+
+
+def echo_turning(z):
+    """How far the moving part of the echo turned in the last second, averaged over all signals.
+
+    z: complex measurements at 20 per second, one column per tone and microphone, newest last, at
+    least TURN_FIT_S long. Each column is a fixed point (direct sound, furniture) plus a part that
+    turns as the chest moves. A circle fitted to the last seconds gives the fixed point. Positive
+    means the path is getting shorter: the chest comes closer, read as breathing in.
+    """
+    z = z[-TURN_FIT_S * 20:]
+    k = int(TURN_LOOK_S * 20)
+    total = 0.0
+    for column in z.T:
+        mean = column.mean()
+        x, y = (column - mean).real, (column - mean).imag
+        (a, b, c), *_ = np.linalg.lstsq(np.stack([x, y, np.ones(len(x))], axis=1), x * x + y * y, rcond=None)
+        centre = complex(a / 2, b / 2)
+        radius = math.sqrt(max(c + abs(centre) ** 2, 1e-30))
+        moving = column[-k - 1:] - mean - centre
+        turned = np.angle(moving[1:] * moving[:-1].conj()).sum()
+        total += turned * min(1.0, column.std() / radius)      # a nearly straight path says little
+    return total / z.shape[1]
 
 
 class Engine:
@@ -50,6 +81,9 @@ class Engine:
         self.fade_in = np.linspace(0, 1, 4800, dtype=np.float32)[:, None]        # 100 ms, no click
         self.blocks_out, self.status_events, self.latency_ms = 0, 0, None
         self.queue, self.stream = queue.Queue(), None
+        # Set and refreshed by LiveWindow only. None = no window to watch, so other programs that use
+        # this class (work_check.py, the dashboard's sensors.py) keep their tone.
+        self.alive = None
 
     def callback(self, indata, outdata, _frames, _time, status):
         if status:
@@ -59,6 +93,8 @@ class Engine:
             outdata[:] = self.out_block * self.fade_in[start:start + BLOCK]
         else:
             outdata[:] = self.out_block
+        if self.alive is not None and time.perf_counter() - self.alive > FROZEN_S:
+            outdata[:] = 0                           # never keep playing behind a frozen window
         self.blocks_out += 1
         self.queue.put(indata.copy())
 
@@ -89,7 +125,7 @@ class Engine:
 
 
 class Synthetic:
-    """Dry-run stand-in for the microphone: the three tones, rippling like breathing."""
+    """Dry-run stand-in for the microphone: each tone is a fixed echo plus one from a moving chest."""
 
     def __init__(self, breaths_per_minute=13.0):
         self.rate, self.sample, self.status_events, self.latency_ms = breaths_per_minute, 0, 0, None
@@ -99,11 +135,12 @@ class Synthetic:
     def block(self):
         t = (self.sample + np.arange(BLOCK)) / FS
         self.sample += BLOCK
-        ripple = 0.5 * np.sin(2 * np.pi * self.rate / 60 * t)
+        chest = 1.2 * np.sin(2 * np.pi * self.rate / 60 * t)       # rising = breathing in = turning forward
         left, right = np.zeros(BLOCK), np.zeros(BLOCK)
         for carrier, strength in zip(CARRIERS, (3e-4, 4e-4, 2.5e-4)):
-            left += strength * (1 + 0.3 * ripple) * np.sin(2 * np.pi * carrier * t + 0.4 + 0.3 * ripple)
-            right += 0.8 * strength * (1 + 0.2 * ripple) * np.sin(2 * np.pi * carrier * t + 1.1 - 0.2 * ripple)
+            wt = 2 * np.pi * carrier * t
+            left += strength * (np.sin(wt + 0.4) + 0.12 * np.sin(wt + 1.5 + chest))
+            right += 0.8 * strength * (np.sin(wt + 1.1) + 0.10 * np.sin(wt + 2.4 + chest))
         return (np.stack([left, right], axis=1) + 4e-6 * self.rng.standard_normal((BLOCK, 2))).astype(np.float32)
 
     def start(self):
@@ -117,6 +154,9 @@ class Synthetic:
                 time.sleep(max(0.0, next_time - time.perf_counter()))
 
         threading.Thread(target=loop, daemon=True).start()
+
+    def breathing_in(self, t):
+        return math.cos(2 * math.pi * self.rate / 60 * t) > 0
 
     def stop(self):
         self.running = False
@@ -134,6 +174,7 @@ class Meter:
         self.band100 = signal.butter(2, [0.1, 0.6], btype='band', fs=100, output='sos')
         self.latest, self.log, self.busy = None, [], False
         self.display_carrier = None      # pitch drawn on the dial; changes only for a clearly stronger one
+        self.turning, self.guess, self.direction_log = 0.0, None, []
 
     def feed(self, block):
         chunks = block.reshape(-1, 480, 2)
@@ -170,6 +211,18 @@ class Meter:
         values = signal.sosfiltfilt(self.band100, signal.detrend(amplitude))
         times = (first + np.arange(len(values)) + 0.5) / 100
         return times[::-1][::5][::-1], values[::-1][::5][::-1]     # 20 points per second, newest kept
+
+    def update_direction(self):
+        """Experimental guess: 'in', 'out' or None (not sure). Call up to 20 times per second."""
+        n = self.n - self.n % 5
+        need = TURN_FIT_S * 100
+        if n < need or (self.direction_log and n / 100 - self.direction_log[-1][0] < 0.05):
+            return
+        z = np.concatenate([self.buf[c][n - need:n].reshape(-1, 5, 2).mean(axis=1) for c in CARRIERS], axis=1)
+        self.turning = echo_turning(z)
+        sure = bool(self.latest and self.latest['reading'] and abs(self.turning) >= TURN_CLEAR)
+        self.guess = ('in' if self.turning > 0 else 'out') if sure else None
+        self.direction_log.append((n / 100, round(self.turning, 3), self.guess))
 
     def analyse(self):
         n = self.n
@@ -244,6 +297,7 @@ class LiveWindow:
         self.small = text(0.5, 0.150, 0.0185)
         self.number = text(0.5, look.DIAL_CY - 0.012, 0.088, font=look.HEAD_FONT, fill=look.BONE)
         text(0.5, look.DIAL_CY + 0.052, 0.0150, content=look.spaced('BREATHS / MIN'))
+        self.direction = text(0.5, look.DIAL_CY + 0.092, 0.0240, font=look.HEAD_FONT)
         self.values = {}
         for x, label in ((0.2333, 'AGREEMENT'), (0.5, 'TONE'), (0.7667, 'ELAPSED')):
             text(x, 0.920, 0.0155, content=look.spaced(label))
@@ -252,6 +306,13 @@ class LiveWindow:
         self.started = time.perf_counter()
         self.next_analysis, self.frames, self.slowest_frame_ms = 0.0, 0, 0.0
         root.bind('<Escape>', lambda _event: root.destroy())
+
+        def failed(kind, value, trace):              # an error in the display ends the session, visibly
+            import traceback
+            traceback.print_exception(kind, value, trace)
+            root.destroy()
+
+        root.report_callback_exception = failed
         root.update()
         try:
             handle = ctypes.windll.user32.GetParent(root.winfo_id())
@@ -267,7 +328,7 @@ class LiveWindow:
             self.canvas.itemconfigure(item, text=content, **({'fill': fill} if fill else {}))
 
     def frame(self):
-        frame_start = time.perf_counter()
+        frame_start = self.source.alive = time.perf_counter()
         if frame_start - self.started >= self.max_seconds:
             self.root.destroy()
             return
@@ -287,6 +348,7 @@ class LiveWindow:
                     self.meter.busy = False
 
             threading.Thread(target=work, daemon=True).start()
+        self.meter.update_direction()
         self.draw()
         self.frames += 1
         if self.frames > 30:                           # ignore start-up
@@ -316,6 +378,16 @@ class LiveWindow:
         self.put(self.headline, look.spaced(headline))
         self.put(self.small, look.spaced(small))
         self.put(self.number, number, colour)
+        guess = meter.guess
+        if m and m['reading']:
+            self.put(self.direction, look.spaced({'in': 'GUESS: IN', 'out': 'GUESS: OUT'}.get(guess, 'NOT SURE')),
+                     {'in': look.hex_colour(look.BRASS), 'out': look.BONE}.get(guess, look.MUTED))
+        else:
+            self.put(self.direction, '', look.MUTED)
+        ring = look.hex_colour(look.BRASS_DIM if guess == 'out' else look.BRASS)      # as in the guided session
+        if self.shown.get('ring') != ring:
+            self.shown['ring'] = ring
+            canvas.itemconfigure(self.disc, outline=ring)
         self.put(self.values['AGREEMENT'], agree)
         self.put(self.values['TONE'], '—' if not m else f"{max(m['tone_db']):.0f}  DB")
         self.put(self.values['ELAPSED'], f'{int(elapsed) // 60} : {int(elapsed) % 60:02d}')
@@ -340,6 +412,7 @@ class LiveWindow:
             canvas.coords(item, self.cx - r, self.cy - r, self.cx + r, self.cy + r)
 
     def run(self):
+        self.source.alive = time.perf_counter()
         self.root.after(0, self.frame)
         self.root.mainloop()
         seconds = max(time.perf_counter() - self.started, 1e-6)
@@ -359,6 +432,8 @@ def save(meter, source, label, held, started_utc, display):
               'seconds_analysed': len(meter.log), 'seconds_with_reading': len(readings),
               'median_reading': float(np.median([r['rate'] for r in readings])) if readings else None,
               'timeline': meter.log,
+              'direction_guess': {'columns': ['t', 'turning_rad', 'guess'], 'rows': meter.direction_log,
+                                  'note': 'Experimental. Lags the breath by about half a second. No reference.'},
               'notes': ['No reference for the true breathing rate unless the label says so.',
                         'Same rule as the guided sessions, applied to a rolling window.',
                         'No raw microphone audio is saved.']}
@@ -388,14 +463,21 @@ def main():
 
     if args.dry_run and args.no_window:
         print('DRY RUN: no sound, no microphone, no window. Made-up breathing at 13 per minute.')
-        source = Synthetic()
+        source, hits = Synthetic(), []
         for second in range(args.seconds):
             for _ in range(FS // BLOCK):
                 meter.feed(source.block())
+                meter.update_direction()
+                if meter.guess and (not hits or hits[-1][0] != meter.direction_log[-1][0]):
+                    when = meter.direction_log[-1][0]
+                    hits.append((when, (meter.guess == 'in') == source.breathing_in(when - TURN_LOOK_S / 2)))
             result = meter.analyse()
             if second == args.seconds - 1:
                 times, values = meter.trace()
                 print(f'  line: {len(times)} points, newest point {1000 * (meter.elapsed - times[-1]):.0f} ms behind the newest sound')
+                if hits:
+                    print(f'  in/out guess on the made-up signal: {100 * sum(ok for _, ok in hits) / len(hits):.0f} % right '
+                          f'over {len(hits)} guesses')
             if result and (second + 1) % 5 == 0:
                 rate = '-' if result['rate'] is None else f"{result['rate']:.1f}"
                 print(f"  {second + 1:3d} s   rate {rate:>5}   agree {result['agreeing']}   "
