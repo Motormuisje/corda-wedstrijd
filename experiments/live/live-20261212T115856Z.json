@@ -1,0 +1,1048 @@
+{
+  "utc_start": "2026-12-12T11:57:35.474442+00:00",
+  "kind": "live_meter",
+  "label": "live meter, low-delay version, seated, natural breathing, setting as earlier rounds",
+  "duration_s": 77.32,
+  "carriers_hz": [
+    20000,
+    21000,
+    21500
+  ],
+  "output_peak_dbfs_per_carrier": -46.020599913279625,
+  "speaker_volume": {
+    "before_percent": 38.0,
+    "was_muted": false,
+    "during_percent": 75.0
+  },
+  "audio_status_events": 0,
+  "audio_block_ms": 10.0,
+  "reported_latency_ms_in_out": [
+    22.0,
+    32.0
+  ],
+  "display": {
+    "frames_per_second": 111.2,
+    "slowest_frame_ms": 3.2
+  },
+  "window_s": 40,
+  "first_reading_after_s": 30,
+  "tone_ok_threshold_db": -79.0,
+  "seconds_analysed": 72,
+  "seconds_with_reading": 0,
+  "median_reading": null,
+  "timeline": [
+    {
+      "t": 6.0,
+      "window_s": 6,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -69.57354449459723,
+        -75.03168595020233
+      ],
+      "tone_ok": true,
+      "rate": null,
+      "agreeing": null,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 7.0,
+      "window_s": 7,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -69.5695227285386,
+        -75.12570662146376
+      ],
+      "tone_ok": true,
+      "rate": null,
+      "agreeing": null,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 8.0,
+      "window_s": 8,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -69.40019141725695,
+        -75.27806095126097
+      ],
+      "tone_ok": true,
+      "rate": null,
+      "agreeing": null,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 9.0,
+      "window_s": 9,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -69.34602386887138,
+        -75.05574270810796
+      ],
+      "tone_ok": true,
+      "rate": null,
+      "agreeing": null,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 10.0,
+      "window_s": 10,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -69.41155295242103,
+        -74.94736437247562
+      ],
+      "tone_ok": true,
+      "rate": null,
+      "agreeing": null,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 11.0,
+      "window_s": 11,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -69.45504306674383,
+        -75.0430999483429
+      ],
+      "tone_ok": true,
+      "rate": null,
+      "agreeing": null,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 12.0,
+      "window_s": 12,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -69.51327545844222,
+        -75.0476136851326
+      ],
+      "tone_ok": true,
+      "rate": null,
+      "agreeing": null,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 13.0,
+      "window_s": 13,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -69.53740742818911,
+        -74.97098621484314
+      ],
+      "tone_ok": true,
+      "rate": null,
+      "agreeing": null,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 14.0,
+      "window_s": 14,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -69.56114734282653,
+        -74.94326419031113
+      ],
+      "tone_ok": true,
+      "rate": null,
+      "agreeing": null,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 15.0,
+      "window_s": 15,
+      "carrier_hz": 20000,
+      "tone_db": [
+        -75.14263906610422,
+        -69.51931631186594
+      ],
+      "tone_ok": true,
+      "rate": null,
+      "agreeing": null,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 16.0,
+      "window_s": 16,
+      "carrier_hz": 20000,
+      "tone_db": [
+        -74.90299509116731,
+        -69.42810165079092
+      ],
+      "tone_ok": true,
+      "rate": null,
+      "agreeing": null,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 17.0,
+      "window_s": 17,
+      "carrier_hz": 20000,
+      "tone_db": [
+        -74.9029950917112,
+        -69.5193163405358
+      ],
+      "tone_ok": true,
+      "rate": null,
+      "agreeing": null,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 18.0,
+      "window_s": 18,
+      "carrier_hz": 20000,
+      "tone_db": [
+        -74.81344587494004,
+        -69.44415966961562
+      ],
+      "tone_ok": true,
+      "rate": null,
+      "agreeing": null,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 19.0,
+      "window_s": 19,
+      "carrier_hz": 20000,
+      "tone_db": [
+        -75.00178186275954,
+        -69.33446938690378
+      ],
+      "tone_ok": true,
+      "rate": null,
+      "agreeing": null,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 20.0,
+      "window_s": 20,
+      "carrier_hz": 20000,
+      "tone_db": [
+        -74.90332545701035,
+        -69.37829723971171
+      ],
+      "tone_ok": true,
+      "rate": null,
+      "agreeing": null,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 21.0,
+      "window_s": 21,
+      "carrier_hz": 20000,
+      "tone_db": [
+        -74.76345511907923,
+        -69.37183029194391
+      ],
+      "tone_ok": true,
+      "rate": null,
+      "agreeing": null,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 22.0,
+      "window_s": 22,
+      "carrier_hz": 20000,
+      "tone_db": [
+        -74.93642701338037,
+        -69.33244592393953
+      ],
+      "tone_ok": true,
+      "rate": null,
+      "agreeing": null,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 23.0,
+      "window_s": 23,
+      "carrier_hz": 20000,
+      "tone_db": [
+        -74.90332545681925,
+        -69.28756023184975
+      ],
+      "tone_ok": true,
+      "rate": null,
+      "agreeing": null,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 24.0,
+      "window_s": 24,
+      "carrier_hz": 20000,
+      "tone_db": [
+        -74.76345511502728,
+        -69.32167471152938
+      ],
+      "tone_ok": true,
+      "rate": null,
+      "agreeing": null,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 25.0,
+      "window_s": 25,
+      "carrier_hz": 20000,
+      "tone_db": [
+        -74.5256529215544,
+        -69.42529801702429
+      ],
+      "tone_ok": true,
+      "rate": null,
+      "agreeing": null,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 26.0,
+      "window_s": 26,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -69.50978794570524,
+        -73.86455122875815
+      ],
+      "tone_ok": true,
+      "rate": null,
+      "agreeing": null,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 27.0,
+      "window_s": 27,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -69.54402020537205,
+        -73.70407988996237
+      ],
+      "tone_ok": true,
+      "rate": null,
+      "agreeing": null,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 28.0,
+      "window_s": 28,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -69.51968425381827,
+        -73.6675571363511
+      ],
+      "tone_ok": true,
+      "rate": null,
+      "agreeing": null,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 29.0,
+      "window_s": 29,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -69.47899311642729,
+        -73.67861633618845
+      ],
+      "tone_ok": true,
+      "rate": null,
+      "agreeing": null,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 30.0,
+      "window_s": 30,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -69.46152796506819,
+        -73.65397333164657
+      ],
+      "tone_ok": true,
+      "rate": 21.818181818181817,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 31.0,
+      "window_s": 31,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -69.42639786970756,
+        -73.66278916329256
+      ],
+      "tone_ok": true,
+      "rate": 22.22222222222222,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 32.0,
+      "window_s": 32,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -69.3858608915974,
+        -73.60936527274714
+      ],
+      "tone_ok": true,
+      "rate": 22.641509433962266,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 33.0,
+      "window_s": 33,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -69.37122422384576,
+        -73.46944092337202
+      ],
+      "tone_ok": true,
+      "rate": 22.641509433962266,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 34.0,
+      "window_s": 34,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -69.36042507828087,
+        -73.46829905390003
+      ],
+      "tone_ok": true,
+      "rate": 22.641509433962266,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 35.0,
+      "window_s": 35,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -69.34023087173068,
+        -73.41019204506667
+      ],
+      "tone_ok": true,
+      "rate": 22.641509433962266,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 36.0,
+      "window_s": 36,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -69.33530346799854,
+        -73.33661325438304
+      ],
+      "tone_ok": true,
+      "rate": 22.641509433962266,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 37.0,
+      "window_s": 37,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -69.28521713843449,
+        -73.33147562673594
+      ],
+      "tone_ok": true,
+      "rate": 22.641509433962266,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 38.0,
+      "window_s": 38,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -69.25097364794898,
+        -73.33971386803117
+      ],
+      "tone_ok": true,
+      "rate": 22.641509433962266,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 39.0,
+      "window_s": 39,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -69.24468072533892,
+        -73.39557491441258
+      ],
+      "tone_ok": true,
+      "rate": 22.641509433962266,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 40.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -69.21129176972192,
+        -73.46446637701673
+      ],
+      "tone_ok": true,
+      "rate": 22.641509433962266,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 41.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -69.17851383434743,
+        -73.52236686355204
+      ],
+      "tone_ok": true,
+      "rate": 22.22222222222222,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 42.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -69.15015187300541,
+        -73.46446637701321
+      ],
+      "tone_ok": true,
+      "rate": 22.641509433962266,
+      "agreeing": 2,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 43.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -69.12057604527166,
+        -73.45508060865299
+      ],
+      "tone_ok": true,
+      "rate": 27.27272727272727,
+      "agreeing": 3,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 44.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -69.0940724239339,
+        -73.41687644964631
+      ],
+      "tone_ok": true,
+      "rate": 21.052631578947366,
+      "agreeing": 2,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 45.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -69.07644454323591,
+        -73.38877767363586
+      ],
+      "tone_ok": true,
+      "rate": 20.689655172413794,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 46.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -69.07883935217174,
+        -73.38877767363586
+      ],
+      "tone_ok": true,
+      "rate": 20.689655172413794,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 47.0,
+      "window_s": 40,
+      "carrier_hz": 20000,
+      "tone_db": [
+        -73.7218985576454,
+        -68.99696526258785
+      ],
+      "tone_ok": true,
+      "rate": 24.0,
+      "agreeing": 2,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 48.0,
+      "window_s": 40,
+      "carrier_hz": 20000,
+      "tone_db": [
+        -73.61879948176967,
+        -68.99696526258785
+      ],
+      "tone_ok": true,
+      "rate": 24.0,
+      "agreeing": 2,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 49.0,
+      "window_s": 40,
+      "carrier_hz": 20000,
+      "tone_db": [
+        -73.52283017335417,
+        -68.9172189876788
+      ],
+      "tone_ok": true,
+      "rate": 24.0,
+      "agreeing": 2,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 50.0,
+      "window_s": 40,
+      "carrier_hz": 20000,
+      "tone_db": [
+        -73.44187707711032,
+        -68.82290443112359
+      ],
+      "tone_ok": true,
+      "rate": 25.53191489361702,
+      "agreeing": 2,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 51.0,
+      "window_s": 40,
+      "carrier_hz": 20000,
+      "tone_db": [
+        -73.3966752467182,
+        -68.89705142718259
+      ],
+      "tone_ok": true,
+      "rate": 24.0,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 52.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -68.9331780031979,
+        -73.4792992288593
+      ],
+      "tone_ok": true,
+      "rate": 24.489795918367346,
+      "agreeing": 2,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 53.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -68.91893620692163,
+        -73.51000169919271
+      ],
+      "tone_ok": true,
+      "rate": 22.641509433962266,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 54.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -68.88285672402188,
+        -73.51000169919271
+      ],
+      "tone_ok": true,
+      "rate": 25.53191489361702,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 55.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -68.84865406467739,
+        -73.50467035104087
+      ],
+      "tone_ok": true,
+      "rate": 26.086956521739133,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 56.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -68.79940323370617,
+        -73.50467035104087
+      ],
+      "tone_ok": true,
+      "rate": 16.901408450704228,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 57.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -68.7771555104593,
+        -73.57912054165831
+      ],
+      "tone_ok": true,
+      "rate": 16.901408450704228,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 58.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -68.77095532482775,
+        -73.63436539306673
+      ],
+      "tone_ok": true,
+      "rate": 16.901408450704228,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 59.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -68.71851296360606,
+        -73.74865636999876
+      ],
+      "tone_ok": true,
+      "rate": 16.901408450704228,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 60.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -68.67787547604563,
+        -73.86161627817604
+      ],
+      "tone_ok": true,
+      "rate": 23.076923076923077,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 61.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -68.63036164211698,
+        -73.90707384385662
+      ],
+      "tone_ok": true,
+      "rate": 16.438356164383563,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 62.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -68.59856568779657,
+        -73.93609151928733
+      ],
+      "tone_ok": true,
+      "rate": 16.438356164383563,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 63.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -68.56684913193108,
+        -73.9833150997271
+      ],
+      "tone_ok": true,
+      "rate": 9.917355371900827,
+      "agreeing": 2,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 64.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -68.51713094311435,
+        -73.99113409033342
+      ],
+      "tone_ok": true,
+      "rate": 16.0,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 65.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -68.47038196294399,
+        -74.0204485066147
+      ],
+      "tone_ok": true,
+      "rate": 10.0,
+      "agreeing": 2,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 66.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -68.42906754112899,
+        -74.01185582689948
+      ],
+      "tone_ok": true,
+      "rate": 20.338983050847457,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 67.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -68.39107339090933,
+        -74.03410131921484
+      ],
+      "tone_ok": true,
+      "rate": 20.338983050847457,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 68.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -68.35639997781291,
+        -74.1369737476374
+      ],
+      "tone_ok": true,
+      "rate": 15.584415584415584,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 69.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -68.37371715468244,
+        -74.21753438236284
+      ],
+      "tone_ok": true,
+      "rate": 15.584415584415584,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 70.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -68.35880818041142,
+        -74.43350006515227
+      ],
+      "tone_ok": true,
+      "rate": 15.584415584415584,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 71.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -68.34657296993562,
+        -74.56210653948888
+      ],
+      "tone_ok": true,
+      "rate": 15.584415584415584,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 72.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -68.31085134011505,
+        -74.61725574059321
+      ],
+      "tone_ok": true,
+      "rate": 20.338983050847457,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 73.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -68.30492274429224,
+        -74.73384138527538
+      ],
+      "tone_ok": true,
+      "rate": 20.338983050847457,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 74.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -68.25765938557683,
+        -74.91704322801544
+      ],
+      "tone_ok": true,
+      "rate": 20.338983050847457,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 75.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -68.28340918373921,
+        -74.97609100932137
+      ],
+      "tone_ok": true,
+      "rate": 20.338983050847457,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 76.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -68.26116476883232,
+        -75.0098965666635
+      ],
+      "tone_ok": true,
+      "rate": 12.76595744680851,
+      "agreeing": 1,
+      "consistent": false,
+      "reading": false
+    },
+    {
+      "t": 77.0,
+      "window_s": 40,
+      "carrier_hz": 21500,
+      "tone_db": [
+        -68.28340918373921,
+        -75.16248387554766
+      ],
+      "tone_ok": true,
+      "rate": 20.338983050847457,
+      "agreeing": 2,
+      "consistent": false,
+      "reading": false
+    }
+  ],
+  "notes": [
+    "No reference for the true breathing rate unless the label says so.",
+    "Same rule as the guided sessions, applied to a rolling window.",
+    "No raw microphone audio is saved."
+  ]
+}

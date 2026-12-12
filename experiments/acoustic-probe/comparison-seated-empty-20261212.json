@@ -1,0 +1,23 @@
+{
+  "seated": {
+    "left_amplitude_fraction_in_same_0p195_to_0p27hz_band": 0.6900078963234934,
+    "left_amplitude_power_in_same_band": 0.004387095613367169,
+    "left_amplitude_autocorrelation_at_4p2s": 0.587733545815098,
+    "max_amplitude_autocorrelation_1p67_to_10s": 0.587733545815098,
+    "carrier_on_off_gain_db": [
+      29.824230194091797,
+      26.83734703063965
+    ]
+  },
+  "empty_chair": {
+    "left_amplitude_fraction_in_same_0p195_to_0p27hz_band": 0.0771409858131204,
+    "left_amplitude_power_in_same_band": 0.0010927751928646653,
+    "left_amplitude_autocorrelation_at_4p2s": -0.03547891152159335,
+    "max_amplitude_autocorrelation_1p67_to_10s": 0.09332026760032676,
+    "carrier_on_off_gain_db": [
+      22.374759674072266,
+      20.1851863861084
+    ]
+  },
+  "interpretation": "Seated rhythm is substantially more periodic than this empty-chair control. This is suggestive of person-associated modulation, not proof of respiration, clinical validity or fatigue detection. One recording per condition."
+}

@@ -1,0 +1,371 @@
+{
+  "utc": "2026-12-12T12:12:30.238030+00:00",
+  "kind": "guided_breathing",
+  "label": "first eye minute, seated close",
+  "person": "",
+  "duration_s": 220,
+  "output_peak_dbfs_per_carrier": -46.020599913279625,
+  "speaker_volume": {
+    "before_percent": 38.0,
+    "was_muted": false,
+    "during_percent": 75.0
+  },
+  "audio_status": "",
+  "feature_rate_hz": 20,
+  "inhale_fraction": 0.4,
+  "carriers_hz": [
+    20000,
+    21000,
+    21500
+  ],
+  "carrier_levels_db": {
+    "20000": [
+      -71.30481754212987,
+      -67.04928310998787
+    ],
+    "21000": [
+      -73.30976414425176,
+      -71.8085022777524
+    ],
+    "21500": [
+      -68.77102945120707,
+      -72.97135516264436
+    ]
+  },
+  "analysed_carrier_hz": 20000,
+  "tone_level_db": [
+    -71.30481754212987,
+    -67.04928310998787
+  ],
+  "tone_level_ok": true,
+  "tone_ok_threshold_db": -79.0,
+  "blocks": [
+    {
+      "kind": "paced",
+      "breaths_per_minute": 15.0,
+      "start_s": 10,
+      "end_s": 55,
+      "analysis_start_s": 15,
+      "analysis_end_s": 55,
+      "pitch_rates": {
+        "20000": {
+          "rate": 15.0,
+          "consistent": true
+        },
+        "21000": {
+          "rate": 15.189873417721518,
+          "consistent": false
+        },
+        "21500": {
+          "rate": 15.789473684210527,
+          "consistent": false
+        }
+      },
+      "two_pitch_rate": null,
+      "two_pitch_reading": false,
+      "estimated_breaths_per_minute": 15.0,
+      "features_agreeing": 4,
+      "reading_given": true,
+      "error_breaths_per_minute": 0.0,
+      "feature_lags_s": [
+        3.95,
+        4.0,
+        4.05,
+        4.0,
+        8.0
+      ]
+    },
+    {
+      "kind": "paced",
+      "breaths_per_minute": 10.0,
+      "start_s": 59,
+      "end_s": 104,
+      "analysis_start_s": 64,
+      "analysis_end_s": 104,
+      "pitch_rates": {
+        "20000": {
+          "rate": 10.084033613445378,
+          "consistent": true
+        },
+        "21000": {
+          "rate": 12.5,
+          "consistent": false
+        },
+        "21500": {
+          "rate": 10.0,
+          "consistent": true
+        }
+      },
+      "two_pitch_rate": 10.042016806722689,
+      "two_pitch_reading": true,
+      "estimated_breaths_per_minute": 10.084033613445378,
+      "features_agreeing": 4,
+      "reading_given": true,
+      "error_breaths_per_minute": 0.08403361344537785,
+      "feature_lags_s": [
+        5.95,
+        5.9,
+        5.95,
+        2.3,
+        6.0
+      ]
+    },
+    {
+      "kind": "paced",
+      "breaths_per_minute": 7.5,
+      "start_s": 108,
+      "end_s": 153,
+      "analysis_start_s": 113,
+      "analysis_end_s": 153,
+      "pitch_rates": {
+        "20000": {
+          "rate": 7.547169811320755,
+          "consistent": true
+        },
+        "21000": {
+          "rate": 7.741935483870968,
+          "consistent": false
+        },
+        "21500": {
+          "rate": 7.792207792207792,
+          "consistent": false
+        }
+      },
+      "two_pitch_rate": null,
+      "two_pitch_reading": false,
+      "estimated_breaths_per_minute": 7.547169811320755,
+      "features_agreeing": 5,
+      "reading_given": true,
+      "error_breaths_per_minute": 0.04716981132075482,
+      "feature_lags_s": [
+        7.8,
+        7.75,
+        7.95,
+        8.0,
+        8.0
+      ]
+    },
+    {
+      "kind": "free",
+      "breaths_per_minute": null,
+      "start_s": 157,
+      "end_s": 217,
+      "analysis_start_s": 162,
+      "analysis_end_s": 217,
+      "pitch_rates": {
+        "20000": {
+          "rate": 11.538461538461538,
+          "consistent": false
+        },
+        "21000": {
+          "rate": 15.789473684210527,
+          "consistent": false
+        },
+        "21500": {
+          "rate": 14.634146341463415,
+          "consistent": false
+        }
+      },
+      "two_pitch_rate": null,
+      "two_pitch_reading": false,
+      "estimated_breaths_per_minute": 11.538461538461538,
+      "features_agreeing": 2,
+      "reading_given": false,
+      "error_breaths_per_minute": null,
+      "feature_lags_s": [
+        3.9,
+        6.8,
+        5.2,
+        5.4,
+        4.3
+      ]
+    }
+  ],
+  "notes": [
+    "Labels are the pace shown on screen, not a measurement of the breathing.",
+    "Pacer and audio clocks can differ by a few tenths of a second.",
+    "Paced breathing is more regular than natural breathing; the free block has no label.",
+    "No raw microphone audio is saved.",
+    "No picture or video is saved: only two eye-openness numbers per frame.",
+    "The fatigued-to-energised value uses anchors from published studies on other equipment; it has not been validated here."
+  ],
+  "self_rating_kss": 4,
+  "eyes": {
+    "seconds": 59.951879262924194,
+    "frames": 1779,
+    "frames_per_second": 31.179084617500354,
+    "face_found_fraction": 1.0,
+    "reading_given": true,
+    "problems": [],
+    "open_level": 0.2389935486514566,
+    "closed_level": 0.04814623660248554,
+    "full_closure_seen": true,
+    "blink_count": 20,
+    "long_closure_count": 1,
+    "interrupted_events": 0,
+    "blinks_per_minute": 21.016855776516365,
+    "mean_blink_duration_ms": 236.17593201584458,
+    "mean_half_closed_ms": 132.8694049309291,
+    "mean_reopening_ms": 94.2641902718023,
+    "perclos_all": 0.026981450252951095,
+    "perclos_without_blinks": 0.004496908375491849,
+    "blink_duration_score": 40.042224533605996,
+    "eye_closure_score": 94.37886453063518,
+    "energy_value": 40.042224533605996,
+    "energy_band": "in between",
+    "blinks": [
+      {
+        "at_s": 5.014427817243842,
+        "duration_ms": 222.2969251316158,
+        "half_closed_ms": 122.89570993030452,
+        "reopening_ms": 92.95288017594316
+      },
+      {
+        "at_s": 11.651423673902627,
+        "duration_ms": 148.9105907875417,
+        "half_closed_ms": 63.58392058061213,
+        "reopening_ms": 84.75575471368302
+      },
+      {
+        "at_s": 12.870249855267247,
+        "duration_ms": 139.2001045045011,
+        "half_closed_ms": 87.18399292871482,
+        "reopening_ms": 28.892999082557935
+      },
+      {
+        "at_s": 17.792066234519808,
+        "duration_ms": 210.9934428830513,
+        "half_closed_ms": 98.29579348351558,
+        "reopening_ms": 139.18166480132754
+      },
+      {
+        "at_s": 19.382636368700304,
+        "duration_ms": 147.15572934265234,
+        "half_closed_ms": 78.90157318277602,
+        "reopening_ms": 61.21900446333939
+      },
+      {
+        "at_s": 21.020490027789606,
+        "duration_ms": 173.6590736746753,
+        "half_closed_ms": 94.5454310668481,
+        "reopening_ms": 100.89088326378715
+      },
+      {
+        "at_s": 22.019091645334015,
+        "duration_ms": 275.3827519593983,
+        "half_closed_ms": 163.259733249987,
+        "reopening_ms": 113.77177130583505
+      },
+      {
+        "at_s": 24.232245841601696,
+        "duration_ms": 356.5703104244259,
+        "half_closed_ms": 255.18860600072912,
+        "reopening_ms": 117.76121206543166
+      },
+      {
+        "at_s": 29.92998313507323,
+        "duration_ms": 270.4335453159577,
+        "half_closed_ms": 100.82410916857043,
+        "reopening_ms": 148.3476225555478
+      },
+      {
+        "at_s": 35.52930445081719,
+        "duration_ms": 421.52898986548354,
+        "half_closed_ms": 335.86333592211304,
+        "reopening_ms": 92.47626905167294
+      },
+      {
+        "at_s": 37.078414877081,
+        "duration_ms": 404.34589030722157,
+        "half_closed_ms": 265.68698991371775,
+        "reopening_ms": 116.46151458467102
+      },
+      {
+        "at_s": 38.545988510543,
+        "duration_ms": 199.415703918163,
+        "half_closed_ms": 113.53960729331902,
+        "reopening_ms": 82.68061037315988
+      },
+      {
+        "at_s": 46.24692133011186,
+        "duration_ms": 153.8499448725948,
+        "half_closed_ms": 102.90747163656988,
+        "reopening_ms": 29.40107073769127
+      },
+      {
+        "at_s": 46.78675218842389,
+        "duration_ms": 255.86233561662652,
+        "half_closed_ms": 137.74757904465673,
+        "reopening_ms": 150.53551004933752
+      },
+      {
+        "at_s": 48.5807758260423,
+        "duration_ms": 171.04179618891635,
+        "half_closed_ms": 71.87748233002367,
+        "reopening_ms": 75.78855818175612
+      },
+      {
+        "at_s": 50.549285220038854,
+        "duration_ms": 277.18476409209336,
+        "half_closed_ms": 140.50189169375926,
+        "reopening_ms": 110.06549214928896
+      },
+      {
+        "at_s": 52.84891087878202,
+        "duration_ms": 285.41530031314244,
+        "half_closed_ms": 104.10596527464122,
+        "reopening_ms": 95.4144055600068
+      },
+      {
+        "at_s": 54.16708002228228,
+        "duration_ms": 173.32200767764522,
+        "half_closed_ms": 73.50725743498288,
+        "reopening_ms": 81.86883817094781
+      },
+      {
+        "at_s": 57.541712150680524,
+        "duration_ms": 238.77772732781938,
+        "half_closed_ms": 148.73322723775573,
+        "reopening_ms": 92.25369549872653
+      },
+      {
+        "at_s": 59.06317327301704,
+        "duration_ms": 198.171706113366,
+        "half_closed_ms": 98.23842124498583,
+        "reopening_ms": 70.56404865133459
+      }
+    ],
+    "long_closures": [
+      {
+        "at_s": 26.72066669573462,
+        "duration_ms": 510.6316604470653,
+        "half_closed_ms": 286.4723813006549,
+        "reopening_ms": 216.63174369774651
+      }
+    ],
+    "anchors": {
+      "blink_ms_alert": 202.0,
+      "blink_ms_drowsy": 259.0,
+      "perclos_drowsy": 0.08,
+      "fixed": "2026-12-12, before the first eye recording"
+    },
+    "notes": [
+      "0 = fatigued, 100 = energised. Anchors come from other equipment and other people; provisional.",
+      "Blink timing is limited by the camera: one frame is about 32 ms.",
+      "Blink rate is reported but not scored: it depends strongly on the task."
+    ]
+  },
+  "breathing_check": {
+    "natural_breaths_per_minute": null,
+    "earlier_sessions": 1,
+    "usual_breaths_per_minute": null,
+    "difference": null,
+    "drowsy_drop_reference": 3.5,
+    "slowed": null,
+    "verdict": "no breathing reading in this minute"
+  },
+  "eye_minute": {
+    "start_s": 157,
+    "end_s": 217
+  }
+}

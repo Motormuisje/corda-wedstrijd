@@ -1,0 +1,128 @@
+{
+  "utc": "2026-12-12T09:52:30.187456+00:00",
+  "duration_s": 45,
+  "carrier_hz": 21000,
+  "output_peak_dbfs": -46.020599913279625,
+  "input": "Microphone Array (Realtek(R) Audio)",
+  "output": "Speakers (Realtek(R) Audio)",
+  "audio_status": "",
+  "peak_recorded_sample": 0.14499910175800323,
+  "carrier_on_off_gain_db": [
+    23.13972282409668,
+    23.352588653564453
+  ],
+  "feature_rate_hz": 20,
+  "analysed_seconds": 39,
+  "amplitude_channel_correlation": 0.047125293218195086,
+  "features": {
+    "left_log_amplitude": {
+      "candidate_hz": 0.10256410256410256,
+      "candidate_cycles_per_minute": 6.153846153846153,
+      "frequency_bin_hz": 0.02564102564102564,
+      "peak_neighbourhood_fraction_of_0p05_to_3hz_power": 0.05634055917814632,
+      "autocorrelation_max_1p67_to_10s": 0.21605724727160178,
+      "autocorrelation_lag_s": 4.4,
+      "half_trial_candidate_hz": [
+        0.3076923076923077,
+        0.10256410256410256
+      ],
+      "top_broadband_peaks_hz": [
+        0.6666666666666666,
+        0.05128205128205128,
+        0.10256410256410256,
+        0.1794871794871795,
+        1.3333333333333333
+      ],
+      "detrended_std": 0.18690140749117548
+    },
+    "right_log_amplitude": {
+      "candidate_hz": 0.5641025641025641,
+      "candidate_cycles_per_minute": 33.84615384615385,
+      "frequency_bin_hz": 0.02564102564102564,
+      "peak_neighbourhood_fraction_of_0p05_to_3hz_power": 0.09228001445566203,
+      "autocorrelation_max_1p67_to_10s": 0.15462080622579316,
+      "autocorrelation_lag_s": 9.1,
+      "half_trial_candidate_hz": [
+        0.5641025641025641,
+        0.10256410256410256
+      ],
+      "top_broadband_peaks_hz": [
+        0.5641025641025641,
+        0.10256410256410256,
+        0.3076923076923077,
+        0.48717948717948717,
+        0.7692307692307692
+      ],
+      "detrended_std": 0.20472617726351972
+    },
+    "left_phase": {
+      "candidate_hz": 0.5128205128205128,
+      "candidate_cycles_per_minute": 30.769230769230766,
+      "frequency_bin_hz": 0.02564102564102564,
+      "peak_neighbourhood_fraction_of_0p05_to_3hz_power": 0.10019704894007882,
+      "autocorrelation_max_1p67_to_10s": 0.1724613056359493,
+      "autocorrelation_lag_s": 5.45,
+      "half_trial_candidate_hz": [
+        0.20512820512820512,
+        0.5128205128205128
+      ],
+      "top_broadband_peaks_hz": [
+        0.5128205128205128,
+        0.15384615384615385,
+        0.28205128205128205,
+        0.923076923076923,
+        0.6666666666666666
+      ],
+      "detrended_std": 0.2226802989968678
+    },
+    "right_phase": {
+      "candidate_hz": 0.1282051282051282,
+      "candidate_cycles_per_minute": 7.692307692307692,
+      "frequency_bin_hz": 0.02564102564102564,
+      "peak_neighbourhood_fraction_of_0p05_to_3hz_power": 0.10133558750334783,
+      "autocorrelation_max_1p67_to_10s": 0.059216388526049726,
+      "autocorrelation_lag_s": 2.4,
+      "half_trial_candidate_hz": [
+        0.10256410256410256,
+        0.10256410256410256
+      ],
+      "top_broadband_peaks_hz": [
+        0.1282051282051282,
+        0.07692307692307693,
+        0.1794871794871795,
+        0.7435897435897436,
+        0.6923076923076923
+      ],
+      "detrended_std": 0.2206414175096539
+    },
+    "differential_phase": {
+      "candidate_hz": 0.1794871794871795,
+      "candidate_cycles_per_minute": 10.76923076923077,
+      "frequency_bin_hz": 0.02564102564102564,
+      "peak_neighbourhood_fraction_of_0p05_to_3hz_power": 0.07257567599583174,
+      "autocorrelation_max_1p67_to_10s": 0.1288686220682435,
+      "autocorrelation_lag_s": 5.5,
+      "half_trial_candidate_hz": [
+        0.20512820512820512,
+        0.10256410256410256
+      ],
+      "top_broadband_peaks_hz": [
+        0.05128205128205128,
+        0.1794871794871795,
+        0.7435897435897436,
+        0.8974358974358974,
+        0.28205128205128205
+      ],
+      "detrended_std": 0.3475543512370958
+    }
+  },
+  "limitations": [
+    "No independent breathing reference or empty-chair control.",
+    "Continuous tone cannot separate chest echoes from direct leakage or other reflectors.",
+    "Audio processing, clock drift and motion can create modulation.",
+    "Candidate spectral peaks are not measured respiratory rates.",
+    "No raw microphone audio is saved."
+  ],
+  "participant_note": "User reported talking during the capture; timing and duration unknown.",
+  "assessment": "Inconclusive for respiration: carrier detected, but candidate periodicities differ across features and trial halves. Talking is a confound; no respiratory rate or fatigue score established."
+}

@@ -1,0 +1,165 @@
+{
+  "utc": "2026-12-12T09:58:59.502341+00:00",
+  "duration_s": 56,
+  "carrier_hz": 21000,
+  "output_peak_dbfs": -46.020599913279625,
+  "input": "Microphone Array (Realtek(R) Audio)",
+  "output": "Speakers (Realtek(R) Audio)",
+  "audio_status": "",
+  "peak_recorded_sample": 0.03543376177549362,
+  "carrier_on_off_gain_db": [
+    27.840564727783203,
+    26.64112091064453
+  ],
+  "feature_rate_hz": 20,
+  "analysed_seconds": 45,
+  "analysis_start_s": 8,
+  "analysis_end_s": 53,
+  "condition": "counted_seated",
+  "amplitude_channel_correlation": -0.5490869815907325,
+  "features": {
+    "left_log_amplitude": {
+      "candidate_hz": 0.2,
+      "candidate_cycles_per_minute": 12.0,
+      "frequency_bin_hz": 0.022222222222222223,
+      "peak_neighbourhood_fraction_of_0p05_to_3hz_power": 0.747763436292486,
+      "autocorrelation_max_1p67_to_10s": 0.5675110730390436,
+      "autocorrelation_lag_s": 4.9,
+      "half_trial_candidate_hz": [
+        0.17777777777777778,
+        0.22222222222222224
+      ],
+      "top_broadband_peaks_hz": [
+        0.2,
+        0.11111111111111112,
+        0.15555555555555556,
+        0.4,
+        0.6444444444444445
+      ],
+      "detrended_std": 0.08334571322206366
+    },
+    "right_log_amplitude": {
+      "candidate_hz": 0.22222222222222224,
+      "candidate_cycles_per_minute": 13.333333333333334,
+      "frequency_bin_hz": 0.022222222222222223,
+      "peak_neighbourhood_fraction_of_0p05_to_3hz_power": 0.74243339562176,
+      "autocorrelation_max_1p67_to_10s": 0.5239647368839611,
+      "autocorrelation_lag_s": 4.75,
+      "half_trial_candidate_hz": [
+        0.17777777777777778,
+        0.22222222222222224
+      ],
+      "top_broadband_peaks_hz": [
+        0.22222222222222224,
+        0.4222222222222222,
+        0.15555555555555556,
+        0.5111111111111112,
+        0.08888888888888889
+      ],
+      "detrended_std": 0.09197173112976872
+    },
+    "left_phase": {
+      "candidate_hz": 0.33333333333333337,
+      "candidate_cycles_per_minute": 20.000000000000004,
+      "frequency_bin_hz": 0.022222222222222223,
+      "peak_neighbourhood_fraction_of_0p05_to_3hz_power": 0.13942895655489423,
+      "autocorrelation_max_1p67_to_10s": 0.36263832036701704,
+      "autocorrelation_lag_s": 2.45,
+      "half_trial_candidate_hz": [
+        0.35555555555555557,
+        0.4
+      ],
+      "top_broadband_peaks_hz": [
+        0.06666666666666667,
+        0.33333333333333337,
+        0.2,
+        0.4222222222222222,
+        0.37777777777777777
+      ],
+      "detrended_std": 0.06337853144562541
+    },
+    "right_phase": {
+      "candidate_hz": 0.22222222222222224,
+      "candidate_cycles_per_minute": 13.333333333333334,
+      "frequency_bin_hz": 0.022222222222222223,
+      "peak_neighbourhood_fraction_of_0p05_to_3hz_power": 0.5088205795438279,
+      "autocorrelation_max_1p67_to_10s": 0.4030874715731416,
+      "autocorrelation_lag_s": 4.85,
+      "half_trial_candidate_hz": [
+        0.17777777777777778,
+        0.17777777777777778
+      ],
+      "top_broadband_peaks_hz": [
+        0.22222222222222224,
+        0.15555555555555556,
+        0.06666666666666667,
+        0.4444444444444445,
+        0.35555555555555557
+      ],
+      "detrended_std": 0.07203156431442143
+    },
+    "differential_phase": {
+      "candidate_hz": 0.22222222222222224,
+      "candidate_cycles_per_minute": 13.333333333333334,
+      "frequency_bin_hz": 0.022222222222222223,
+      "peak_neighbourhood_fraction_of_0p05_to_3hz_power": 0.49465553810606927,
+      "autocorrelation_max_1p67_to_10s": 0.4090904987414201,
+      "autocorrelation_lag_s": 4.8,
+      "half_trial_candidate_hz": [
+        0.22222222222222224,
+        0.4
+      ],
+      "top_broadband_peaks_hz": [
+        0.22222222222222224,
+        0.33333333333333337,
+        0.4222222222222222,
+        0.7555555555555555,
+        0.2888888888888889
+      ],
+      "detrended_std": 0.0948766011325913
+    }
+  },
+  "limitations": [
+    "Self-count reference for this trial, with a partial breath at the interval boundary; prior separate empty-chair control. No independent instrumented breath timing or repeated accuracy evaluation.",
+    "Continuous tone cannot separate chest echoes from direct leakage or other reflectors.",
+    "Audio processing, clock drift and motion can create modulation.",
+    "Candidate spectral peaks are not measured respiratory rates.",
+    "No raw microphone audio is saved."
+  ],
+  "counted_reference": {
+    "interval_seconds": 45,
+    "start_beep_s": 8,
+    "stop_beep_s": 53,
+    "user_count": 9,
+    "user_report_verbatim": "i breathed 9 times and started exhaling the 10th time when the double beep came",
+    "boundary_note": "Participant reported nine completed breaths and exhalation of a tenth beginning at stop; exact inhale/exhale event timing is unavailable.",
+    "reference_kind": "Participant self-count, reported after algorithmic estimate was saved",
+    "completed_count_per_minute": 12.0
+  },
+  "fixed_left_amplitude_peak_method": {
+    "lowpass_hz": 1,
+    "minimum_spacing_s": 2,
+    "minimum_log_amplitude_prominence": 0.06,
+    "peak_count": 9,
+    "peak_times_after_start_beep_s": [
+      1.705,
+      7.805,
+      13.355,
+      17.855,
+      22.605,
+      27.705,
+      32.055,
+      36.555,
+      41.255
+    ],
+    "note": "Exploratory signal peak count; not yet validated against breathing."
+  },
+  "count_comparison": {
+    "algorithmic_peak_count_before_user_report": 9,
+    "reported_completed_count": 9,
+    "count_difference": 0,
+    "algorithm_retuned_after_user_report": false,
+    "note": "Agreement of aggregate counts only; no synchronized reference establishing which acoustic peak corresponds to each breath."
+  },
+  "assessment": "Encouraging single-trial agreement: fixed algorithm found nine amplitude peaks in the 45-second cued interval; participant independently reported nine complete breaths with a tenth underway at stop. Earlier empty-chair recording was much less periodic. Respiration tracking remains provisional; no accuracy or fatigue validation."
+}

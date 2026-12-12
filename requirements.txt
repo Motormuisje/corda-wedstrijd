@@ -1,0 +1,5 @@
+mediapipe==1.4.0
+numpy==2.2.6
+opencv-python==5.1.0.95
+scipy==1.15.3
+sounddevice==0.5.6

@@ -1,0 +1,249 @@
+{
+  "utc": "2026-12-12T10:40:00.415658+00:00",
+  "mode": "counted",
+  "condition": "round2 seated close, own pace, setting as round 1",
+  "input": "Microphone Array (Realtek(R) Audio)",
+  "output": "Speakers (Realtek(R) Audio)",
+  "audio_status": "",
+  "duration_s": 56,
+  "carrier_hz": 21000,
+  "output_peak_dbfs": -46.020599913279625,
+  "peak_recorded_sample": 0.3953668773174286,
+  "carrier_on_off_gain_db": [
+    14.114937782287598,
+    16.835254669189453
+  ],
+  "feature_rate_hz": 20,
+  "analysed_seconds": 45,
+  "analysis_start_s": 8,
+  "analysis_end_s": 53,
+  "amplitude_channel_correlation": -0.11434582304466721,
+  "features": {
+    "left_log_amplitude": {
+      "candidate_hz": 0.2,
+      "candidate_cycles_per_minute": 12.0,
+      "frequency_bin_hz": 0.022222222222222223,
+      "peak_neighbourhood_fraction_of_0p05_to_3hz_power": 0.1610198465607881,
+      "autocorrelation_max_1p67_to_10s": 0.06456987140530512,
+      "autocorrelation_lag_s": 3.65,
+      "autocorrelation_true_peak_lag_s": 3.65,
+      "half_trial_candidate_hz": [
+        0.17777777777777778,
+        0.26666666666666666
+      ],
+      "top_broadband_peaks_hz": [
+        0.06666666666666667,
+        0.2,
+        0.26666666666666666,
+        0.11111111111111112,
+        0.5555555555555556
+      ],
+      "detrended_std": 0.15496072018065393
+    },
+    "right_log_amplitude": {
+      "candidate_hz": 0.22222222222222224,
+      "candidate_cycles_per_minute": 13.333333333333334,
+      "frequency_bin_hz": 0.022222222222222223,
+      "peak_neighbourhood_fraction_of_0p05_to_3hz_power": 0.1423701572798427,
+      "autocorrelation_max_1p67_to_10s": 0.16104323881929836,
+      "autocorrelation_lag_s": 1.85,
+      "autocorrelation_true_peak_lag_s": 1.85,
+      "half_trial_candidate_hz": [
+        0.13333333333333333,
+        0.13333333333333333
+      ],
+      "top_broadband_peaks_hz": [
+        0.22222222222222224,
+        0.08888888888888889,
+        0.5333333333333333,
+        0.15555555555555556,
+        0.9333333333333333
+      ],
+      "detrended_std": 0.08368613410196038
+    },
+    "left_phase": {
+      "candidate_hz": 0.11111111111111112,
+      "candidate_cycles_per_minute": 6.666666666666667,
+      "frequency_bin_hz": 0.022222222222222223,
+      "peak_neighbourhood_fraction_of_0p05_to_3hz_power": 0.13400565299218029,
+      "autocorrelation_max_1p67_to_10s": 0.2744153455372307,
+      "autocorrelation_lag_s": 1.7,
+      "autocorrelation_true_peak_lag_s": 1.85,
+      "half_trial_candidate_hz": [
+        0.17777777777777778,
+        0.13333333333333333
+      ],
+      "top_broadband_peaks_hz": [
+        0.11111111111111112,
+        0.24444444444444446,
+        0.48888888888888893,
+        0.35555555555555557,
+        0.6666666666666667
+      ],
+      "detrended_std": 0.13575038248789362
+    },
+    "right_phase": {
+      "candidate_hz": 0.26666666666666666,
+      "candidate_cycles_per_minute": 16.0,
+      "frequency_bin_hz": 0.022222222222222223,
+      "peak_neighbourhood_fraction_of_0p05_to_3hz_power": 0.3569135038274876,
+      "autocorrelation_max_1p67_to_10s": 0.5069619599257069,
+      "autocorrelation_lag_s": 2.9,
+      "autocorrelation_true_peak_lag_s": 2.9,
+      "half_trial_candidate_hz": [
+        0.22222222222222224,
+        0.26666666666666666
+      ],
+      "top_broadband_peaks_hz": [
+        0.26666666666666666,
+        0.13333333333333333,
+        0.35555555555555557,
+        2.1333333333333333,
+        1.088888888888889
+      ],
+      "detrended_std": 0.11589623792754937
+    },
+    "differential_phase": {
+      "candidate_hz": 0.26666666666666666,
+      "candidate_cycles_per_minute": 16.0,
+      "frequency_bin_hz": 0.022222222222222223,
+      "peak_neighbourhood_fraction_of_0p05_to_3hz_power": 0.12591479060069982,
+      "autocorrelation_max_1p67_to_10s": 0.21046243662632777,
+      "autocorrelation_lag_s": 3.35,
+      "autocorrelation_true_peak_lag_s": 3.35,
+      "half_trial_candidate_hz": [
+        0.5777777777777778,
+        0.26666666666666666
+      ],
+      "top_broadband_peaks_hz": [
+        0.06666666666666667,
+        0.26666666666666666,
+        0.48888888888888893,
+        0.6,
+        0.5333333333333333
+      ],
+      "detrended_std": 0.13581085081044292
+    }
+  },
+  "fixed_left_amplitude_peak_method": {
+    "lowpass_hz": 1,
+    "minimum_spacing_s": 2,
+    "minimum_log_amplitude_prominence": 0.06,
+    "peak_count": 12,
+    "peak_times_after_start_beep_s": [
+      3.755000000000001,
+      5.805,
+      9.004999999999999,
+      11.605,
+      14.655000000000001,
+      20.455,
+      24.854999999999997,
+      29.555,
+      32.755,
+      36.755,
+      40.305,
+      43.555
+    ],
+    "gap_mean_s": 3.6181818181818177,
+    "gap_cv": 0.27633622281140735,
+    "peak_count_by_prominence": {
+      "0.04": 12,
+      "0.06": 12,
+      "0.08": 11,
+      "0.10": 11
+    },
+    "note": "Exploratory signal peak count; not yet validated against breathing."
+  },
+  "right_amplitude_peak_method": {
+    "lowpass_hz": 1,
+    "minimum_spacing_s": 2,
+    "minimum_log_amplitude_prominence": 0.06,
+    "peak_count": 9,
+    "peak_times_after_start_beep_s": [
+      1.0549999999999997,
+      9.655000000000001,
+      13.655000000000001,
+      18.805,
+      23.155,
+      26.955,
+      30.655,
+      37.505,
+      42.305
+    ],
+    "gap_mean_s": 5.15625,
+    "gap_cv": 0.3127343198642207,
+    "peak_count_by_prominence": {
+      "0.04": 10,
+      "0.06": 9,
+      "0.08": 8,
+      "0.10": 7
+    },
+    "note": "Exploratory signal peak count; not yet validated against breathing."
+  },
+  "provisional_rhythm_gate": {
+    "criteria": "left gap CV <= 0.2 and left band fraction >= 0.4",
+    "frozen": "2026-12-12, before the repeated-trial series; provisional",
+    "left_gap_cv": 0.27633622281140735,
+    "left_band_fraction": 0.1610198465607881,
+    "regular_rhythm": false,
+    "count_range_over_prominence": [
+      11,
+      12
+    ]
+  },
+  "lag_consensus": {
+    "feature_lags_s": [
+      3.65,
+      1.85,
+      1.7,
+      2.9,
+      3.35
+    ],
+    "median_lag_s": 2.9,
+    "features_within_10_percent_of_median": 1,
+    "consistent": false,
+    "estimated_breaths_in_interval": 15.517241379310345,
+    "defined": "2026-12-12 after trial 20261212T101647Z; untested on earlier trials"
+  },
+  "lag_consensus_v2": {
+    "feature_lags_s": [
+      3.65,
+      1.85,
+      1.85,
+      2.9,
+      3.35
+    ],
+    "median_lag_s": 2.9,
+    "features_within_10_percent_of_median": 1,
+    "consistent": false,
+    "estimated_breaths_in_interval": 15.517241379310345,
+    "defined": "2026-12-12 after trial 20261212T102919Z; untested on earlier trials"
+  },
+  "limitations": [
+    "Self-count or self-paced reference only; no instrumented breath timing.",
+    "The peak counter also returns peaks with nobody present; a count is only meaningful with a regular rhythm.",
+    "Continuous tone cannot separate chest echoes from direct leakage or other reflectors.",
+    "Audio processing, clock drift and motion can create modulation.",
+    "Candidate spectral peaks are not measured respiratory rates.",
+    "No raw microphone audio is saved."
+  ],
+  "counted_reference": {
+    "interval_seconds": 45,
+    "start_beep_s": 8,
+    "stop_beep_s": 53,
+    "user_count": 11,
+    "control_no_person": false,
+    "partial_breath_at_stop": true,
+    "user_report_verbatim": "9, 18, i sat back near the end of round 4, 11 and a half",
+    "count_recorded_utc": "2026-12-12T10:40:31.760770+00:00",
+    "reference_kind": "Participant self-count, reported after the estimate was saved"
+  },
+  "count_comparison": {
+    "algorithmic_peak_count_before_user_report": 12,
+    "reported_completed_count": 11,
+    "count_difference": 1,
+    "algorithm_retuned_after_user_report": false,
+    "note": "Aggregate counts only; no synchronized reference for individual breaths."
+  },
+  "session_note": "Round 2 ran back to back with spoken prompts between trials. Tone level at the microphone was about 5 to 20 dB below round 1 (weakest in the first trial, recovering through the round); background level unchanged. Cause not confirmed."
+}

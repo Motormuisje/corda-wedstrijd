@@ -1,0 +1,170 @@
+{
+  "utc": "2026-12-12T09:49:54.650443+00:00",
+  "input": "Microphone Array (Realtek(R) Audio)",
+  "output": "Speakers (Realtek(R) Audio)",
+  "sample_rate": 48000,
+  "carrier_hz": 21000,
+  "output_peak_dbfs": -46.020599913279625,
+  "windows_volume_changed": false,
+  "capture_seconds": 8,
+  "playback_seconds": 3,
+  "audio_status": "",
+  "recording_peak": 0.05271374434232712,
+  "off_windows": [
+    {
+      "start_s": 1.0,
+      "end_s": 1.7,
+      "rms_dbfs": [
+        -47.350969450043515,
+        -47.243389573047104
+      ],
+      "carrier_band_dbfs": [
+        -96.96544027710685,
+        -96.25450596506403
+      ],
+      "carrier_above_nearby_floor_db": [
+        0.5754854517097812,
+        1.311501127281474
+      ],
+      "peak_frequency_near_carrier_hz": [
+        21011.71875,
+        21005.859375
+      ]
+    },
+    {
+      "start_s": 3.3,
+      "end_s": 3.9,
+      "rms_dbfs": [
+        -43.276536985321854,
+        -43.602664608268185
+      ],
+      "carrier_band_dbfs": [
+        -98.2778860552596,
+        -99.3308889573869
+      ],
+      "carrier_above_nearby_floor_db": [
+        0.6339754546852419,
+        0.3858657187029024
+      ],
+      "peak_frequency_near_carrier_hz": [
+        20929.6875,
+        20947.265625
+      ]
+    },
+    {
+      "start_s": 5.3,
+      "end_s": 5.9,
+      "rms_dbfs": [
+        -42.13145530542682,
+        -42.51091998583866
+      ],
+      "carrier_band_dbfs": [
+        -98.69449810515702,
+        -99.61154737229869
+      ],
+      "carrier_above_nearby_floor_db": [
+        1.0821755556219017,
+        1.0557154611439046
+      ],
+      "peak_frequency_near_carrier_hz": [
+        20958.984375,
+        20935.546875
+      ]
+    },
+    {
+      "start_s": 7.3,
+      "end_s": 7.9,
+      "rms_dbfs": [
+        -42.323029523227326,
+        -42.50188543328691
+      ],
+      "carrier_band_dbfs": [
+        -98.75910762000451,
+        -100.16069113597811
+      ],
+      "carrier_above_nearby_floor_db": [
+        -0.18439926968029852,
+        0.06298659713212373
+      ],
+      "peak_frequency_near_carrier_hz": [
+        20958.984375,
+        20976.5625
+      ]
+    }
+  ],
+  "on_windows": [
+    {
+      "start_s": 2.3,
+      "end_s": 2.9,
+      "rms_dbfs": [
+        -41.42905393799637,
+        -42.26369007922054
+      ],
+      "carrier_band_dbfs": [
+        -69.94648463027924,
+        -73.55739442662667
+      ],
+      "carrier_above_nearby_floor_db": [
+        27.092169655359257,
+        23.182545777665553
+      ],
+      "peak_frequency_near_carrier_hz": [
+        21000.0,
+        21000.0
+      ],
+      "carrier_above_off_median_db": [
+        28.539707449929068,
+        25.913823738216124
+      ]
+    },
+    {
+      "start_s": 4.3,
+      "end_s": 4.9,
+      "rms_dbfs": [
+        -46.42571368405229,
+        -46.12637752366015
+      ],
+      "carrier_band_dbfs": [
+        -71.14239002940391,
+        -71.97300192655942
+      ],
+      "carrier_above_nearby_floor_db": [
+        27.72194404297278,
+        27.943024732631457
+      ],
+      "peak_frequency_near_carrier_hz": [
+        21000.0,
+        21000.0
+      ],
+      "carrier_above_off_median_db": [
+        27.3438020508044,
+        27.498216238283376
+      ]
+    },
+    {
+      "start_s": 6.3,
+      "end_s": 6.9,
+      "rms_dbfs": [
+        -47.346406506113524,
+        -48.22575680720018
+      ],
+      "carrier_band_dbfs": [
+        -71.0697066322409,
+        -72.95449825366545
+      ],
+      "carrier_above_nearby_floor_db": [
+        27.512667823243206,
+        27.0165799338847
+      ],
+      "peak_frequency_near_carrier_hz": [
+        21000.0,
+        21000.0
+      ],
+      "carrier_above_off_median_db": [
+        27.416485447967418,
+        26.516719911177347
+      ]
+    }
+  ],
+  "limits": "Carrier-path test only; no proof of acoustic rather than electrical coupling, chest echoes, breathing, or inaudibility. No raw microphone audio saved."
+}
